@@ -1,0 +1,30 @@
+# logillo-integration-marketplace-woocommerce
+
+The WordPress plugin "Logillo Shipping for WooCommerce" (`plugin/`, slug
+`logillo-shipping`): Logillo prices at a WooCommerce checkout, booking from the
+order, labels and tracking. It follows the platform-neutral rules for
+marketplace plugins in `logillo-specs`,
+`specs/integrations/marketplace/plugins.adoc`; WooCommerce's own behaviour is
+in `README.md`.
+
+## External references
+
+- **WooCommerce** — shipping method API (`WC_Shipping_Method`, zones, instance
+  settings), HPOS order storage and the cart and checkout blocks:
+  https://developer.woocommerce.com/docs/
+- **logillo-service-api** — the public API the plugin calls: tenancy parties,
+  shipment pricings and quotes, shipment bookings, labels, latest statuses;
+  specs in `logillo-specs` (`specs/domains/shipments/api/`).
+
+## Notes
+
+- PHP 7.4 syntax, no Composer dependencies, WordPress coding style (tabs).
+  `make test` runs the WordPress-free core; `make zip` builds the release.
+- Order queries work in both order stores: `wc_get_orders` with the
+  `meta_key`/`meta_value`/`meta_compare`/`meta_type` shortcuts, never
+  `meta_query` — the posts store drops it.
+- One booking per order (the idempotency key is the WooCommerce order key)
+  and one order per quote (a quote another order booked is priced again).
+- Never book on Logillo's API from a test: a booking is a real transport
+  order. `dev/mock-api.php` stands in; `dev/smoke.php` drives it end to end.
+- Placeholder data only in examples and tests.

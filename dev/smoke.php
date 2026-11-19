@@ -1,0 +1,211 @@
+<?php
+/**
+ * End-to-end check against the mock API (dev/mock-api.php), run inside a
+ * WordPress with WooCommerce and this plugin active:
+ *   wp eval-file dev/smoke.php
+ * Prices a cart through a shipping zone, books an order on the chosen quote,
+ * re-prices a stale one, reads its status and label, then removes what it
+ * made. Placeholder data only.
+ */
+
+use Logillo\Shipping\Booking;
+use Logillo\Shipping\Plugin;
+use Logillo\Shipping\Settings;
+use Logillo\Shipping\ShippingMethod;
+use Logillo\Shipping\Tracking;
+
+$failures = 0;
+$check    = static function ( $name, $ok, $detail = '' ) use ( &$failures ) {
+	if ( ! $ok ) {
+		$failures++;
+	}
+	WP_CLI::log( ( $ok ? 'ok   ' : 'FAIL ' ) . $name . ( '' === $detail ? '' : ' — ' . $detail ) );
+};
+
+// Where dev/mock-api.php listens, as seen from this WordPress.
+$mock = getenv( 'LOGILLO_MOCK' ) ? getenv( 'LOGILLO_MOCK' ) : 'http://wordpress:9099';
+wp_remote_request( $mock . '/__requests', array( 'method' => 'DELETE' ) );
+
+$previous = get_option( Settings::OPTION, false );
+update_option(
+	Settings::OPTION,
+	array(
+		'api_key'             => 'test-key',
+		'api_base'            => $mock . '/api/v1',
+		'pickup_company'      => 'Example Shop OÜ',
+		'pickup_contact_name' => 'Example Person',
+		'pickup_phone'        => '+3725xxxxxxx',
+		'pickup_email'        => 'warehouse@example.com',
+		'pickup_street1'      => 'Näidise 1',
+		'pickup_city'         => 'Tallinn',
+		'pickup_postcode'     => '10111',
+		'pickup_country'      => 'EE',
+	)
+);
+ShippingMethod::connect();
+$settings = Settings::get();
+$check( 'the key connects and names its company', 'Example Shop OÜ' === $settings['party_name'], $settings['party_name'] );
+
+$product = new WC_Product_Simple();
+$product->set_name( 'Logillo smoke test mug' );
+$product->set_regular_price( '12.00' );
+$product->set_weight( '0.4' );
+$product->set_length( '12' );
+$product->set_width( '10' );
+$product->set_height( '10' );
+$product->save();
+
+$zone = new WC_Shipping_Zone();
+$zone->set_zone_name( 'Logillo smoke test' );
+$zone->add_location( 'EE', 'country' );
+$zone->save();
+$instance_id = $zone->add_shipping_method( Plugin::METHOD_ID );
+update_option( 'woocommerce_logillo_' . $instance_id . '_settings', array( 'title' => 'Delivery', 'display' => 'tiers', 'markup_percent' => '10', 'markup_fixed' => '0', 'round_to' => '0.1', 'free_from' => '', 'fallback_cost' => '', 'tax_status' => 'taxable' ) );
+
+$package = array(
+	'contents'      => array( array( 'data' => $product, 'quantity' => 2, 'line_total' => 24 ) ),
+	'contents_cost' => 24,
+	'cart_subtotal' => 24,
+	'destination'   => array( 'country' => 'EE', 'state' => '', 'postcode' => '50101', 'city' => 'Tartu', 'address_1' => 'Näidise 2', 'address_2' => '' ),
+);
+$method = new ShippingMethod( $instance_id );
+$method->calculate_shipping( $package );
+$rates  = array_values( $method->rates );
+$labels = array_map(
+	static function ( $rate ) {
+		return $rate->get_label() . ' = ' . $rate->get_cost();
+	},
+	$rates
+);
+$check( 'checkout offers the cheapest of each speed', 3 === count( $rates ), implode( ' | ', $labels ) );
+$check( 'the standard price carries the markup, rounded up', isset( $rates[1] ) && '8.7' === (string) $rates[1]->get_cost(), isset( $rates[1] ) ? $rates[1]->get_cost() : '' );
+
+$chosen = null;
+foreach ( $rates as $rate ) {
+	$meta = $rate->get_meta_data();
+	if ( isset( $meta['_logillo_tier'] ) && 'standard' === $meta['_logillo_tier'] ) {
+		$chosen = $rate;
+	}
+}
+
+$make_order = static function () use ( $product, $chosen, $instance_id ) {
+	$order = wc_create_order();
+	$order->add_product( $product, 2 );
+	$address = array(
+		'first_name' => 'Example',
+		'last_name'  => 'Customer',
+		'address_1'  => 'Näidise 2',
+		'city'       => 'Tartu',
+		'postcode'   => '50101',
+		'country'    => 'EE',
+		'phone'      => '+3725xxxxxxx',
+	);
+	$order->set_address( $address, 'shipping' );
+	$order->set_address( $address + array( 'email' => 'customer@example.com' ), 'billing' );
+	$line = new WC_Order_Item_Shipping();
+	$line->set_method_title( $chosen->get_label() );
+	$line->set_method_id( Plugin::METHOD_ID );
+	$line->set_instance_id( $instance_id );
+	$line->set_total( $chosen->get_cost() );
+	foreach ( $chosen->get_meta_data() as $key => $value ) {
+		$line->add_meta_data( $key, $value, true );
+	}
+	$order->add_item( $line );
+	$order->calculate_totals();
+	$order->save();
+	return $order;
+};
+
+$order   = $make_order();
+$booked  = Booking::book( $order );
+$order   = wc_get_order( $order->get_id() );
+$check( 'the order books on the chosen quote', 'BKG-TEST-0001' === ( isset( $booked['bookingNumber'] ) ? $booked['bookingNumber'] : '' ) );
+$check( 'the order keeps the booking', '01900000-0000-7000-8000-0000000000b2' === $order->get_meta( Booking::BOOKING_ID ) && 'https://tracking.example/0000TEST' === $order->get_meta( Booking::TRACKING_URL ) );
+$check( 'booking an order again returns its booking', 'BKG-TEST-0001' === Booking::book( $order )['bookingNumber'] );
+$check( 'the status is read', 'in_transit' === Tracking::refresh( $order ), (string) wc_get_order( $order->get_id() )->get_meta( Booking::STATUS ) );
+$label = Plugin::api()->label( $order->get_meta( Booking::BOOKING_ID ) );
+$check( 'the label downloads', 200 === $label['status'] && 0 === strpos( $label['body'], '%PDF' ), $label['status'] . ' ' . $label['headers']['content-type'] );
+
+$repriced = static function ( WC_Order $made ) {
+	foreach ( wc_get_order_notes( array( 'order_id' => $made->get_id() ) ) as $note ) {
+		if ( false !== strpos( $note->content, 'priced the order again' ) ) {
+			return true;
+		}
+	}
+	return false;
+};
+
+// A second order carrying the quote the first one booked is priced again:
+// a quote is booked once.
+$twin = $make_order();
+Booking::book( $twin );
+$check( 'a quote another order booked is priced again', $repriced( $twin ) );
+
+// A quote whose collection date has passed is priced again, same service.
+$stale = $make_order();
+foreach ( $stale->get_shipping_methods() as $line ) {
+	$line->update_meta_data( '_logillo_pickup_date', '2020-01-01' );
+	$line->save();
+}
+$stale = wc_get_order( $stale->get_id() );
+Booking::book( $stale );
+$check( 'a stale quote is priced again before booking', $repriced( $stale ) );
+
+// What the plugin sent: one booking per order, the repeated call sent none.
+$sent = array();
+foreach ( preg_split( '/\n/', (string) wp_remote_retrieve_body( wp_remote_get( $mock . '/__requests' ) ), -1, PREG_SPLIT_NO_EMPTY ) as $row ) {
+	$entry = json_decode( $row, true );
+	if ( 'POST' === $entry['method'] && false !== strpos( $entry['uri'], '/shipment-bookings' ) ) {
+		$sent[] = $entry['body'];
+	}
+}
+list( $first, $second, $third ) = array_pad( $sent, 3, array() );
+$field = static function ( array $body, $key ) {
+	return isset( $body[ $key ] ) ? (string) $body[ $key ] : '';
+};
+$check( 'three orders send three bookings', 3 === count( $sent ), count( $sent ) . ' sent' );
+$check( 'the booking names the quote and the order, keyed by the order', $chosen->get_meta_data()['_logillo_quote_id'] === $field( $first, 'shipmentQuoteId' ) && $order->get_order_key() === $field( $first, 'idempotencyKey' ) && (string) $order->get_order_number() === $field( $first, 'reference' ), wp_json_encode( $first ) );
+$check( 'an on-demand service orders the courier with a window', ! empty( $first['registerPickup'] ) && '' !== $field( $first, 'pickupReadyAt' ) && '' !== $field( $first, 'pickupCloseAt' ), $field( $first, 'pickupReadyAt' ) . ' – ' . $field( $first, 'pickupCloseAt' ) );
+$quotes = array( $field( $first, 'shipmentQuoteId' ), $field( $second, 'shipmentQuoteId' ), $field( $third, 'shipmentQuoteId' ) );
+$check( 'each order books a quote of its own', 3 === count( array_unique( array_filter( $quotes ) ) ), implode( ' ', $quotes ) );
+$check( 'the orders priced again keep the same service', 'e2' === substr( $quotes[1], -2 ) && 'e2' === substr( $quotes[2], -2 ) );
+$check( 'each order books under its own key', $twin->get_order_key() === $field( $second, 'idempotencyKey' ) && $stale->get_order_key() === $field( $third, 'idempotencyKey' ) );
+$earliest = Logillo\Shipping\Quoter::collection_date( Settings::get() )->format( 'Y-m-d' );
+$check( 'the re-priced courier comes on the next collection date', 0 === strpos( $field( $third, 'pickupReadyAt' ), $earliest ), $earliest . ' / ' . $field( $third, 'pickupReadyAt' ) );
+
+// The hourly status run takes the bookings whose check is due, the longest
+// waiting first; a check that fails waits its turn again.
+$due = static function ( WC_Order $made ) {
+	return (int) wc_get_order( $made->get_id() )->get_meta( Booking::TRACKING_DUE );
+};
+$check( 'a booking waits an hour for its first status check', abs( $due( $twin ) - ( time() + HOUR_IN_SECONDS ) ) < 120 );
+$twin->update_meta_data( Booking::TRACKING_DUE, time() - 60 );
+$twin->save();
+$stale->update_meta_data( Booking::TRACKING_DUE, time() - 120 );
+$stale->update_meta_data( Booking::BOOKING_ID, '01900000-0000-7000-8000-00000000dead' ); // unknown to the mock
+$stale->save();
+Tracking::sync();
+$check( 'the hourly run checks the bookings that are due', 'in_transit' === wc_get_order( $twin->get_id() )->get_meta( Booking::STATUS ) && $due( $twin ) > time() );
+$check( 'a check that fails waits its turn again', $due( $stale ) > time() );
+
+// The bookings' own price searches stay out of the checkout's cache.
+$again = new ShippingMethod( $instance_id );
+$again->calculate_shipping( $package );
+$shown = array();
+foreach ( $again->rates as $rate ) {
+	$shown[] = $rate->get_meta_data()['_logillo_quote_id'];
+}
+$check( "checkout keeps showing its own search's quotes", in_array( $chosen->get_meta_data()['_logillo_quote_id'], $shown, true ) && ! array_intersect( array_slice( $quotes, 1 ), $shown ) );
+
+// Leave the site as it was.
+foreach ( array( $order, $twin, $stale ) as $made ) {
+	$made->delete( true );
+}
+$product->delete( true );
+$zone->delete();
+if ( false === $previous ) {
+	delete_option( Settings::OPTION );
+} else {
+	update_option( Settings::OPTION, $previous );
+}
+WP_CLI::log( $failures ? "{$failures} failed" : 'all passed' );

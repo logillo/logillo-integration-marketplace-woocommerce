@@ -1,0 +1,57 @@
+<?php
+namespace Logillo\Shipping;
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Wires the plugin into WordPress and WooCommerce.
+ */
+final class Plugin {
+	const METHOD_ID = 'logillo';
+	const CRON_HOOK = 'logillo_shipping_sync_statuses';
+
+	public static function boot() {
+		add_filter(
+			'woocommerce_shipping_methods',
+			static function ( $methods ) {
+				$methods[ self::METHOD_ID ] = ShippingMethod::class;
+				return $methods;
+			}
+		);
+		add_filter( 'woocommerce_cart_shipping_packages', array( Quoter::class, 'mark_pending_packages' ) );
+
+		OrderAdmin::register();
+		Tracking::register();
+	}
+
+	public static function activate() {
+		if ( ! wp_next_scheduled( self::CRON_HOOK ) ) {
+			wp_schedule_event( time() + 300, 'hourly', self::CRON_HOOK );
+		}
+	}
+
+	public static function deactivate() {
+		wp_clear_scheduled_hook( self::CRON_HOOK );
+	}
+
+	/**
+	 * The API client built from the saved settings.
+	 */
+	public static function api() {
+		$settings = Settings::get();
+		return new ApiClient( $settings['api_base'], $settings['api_key'] );
+	}
+
+	/**
+	 * Writes to WooCommerce's log under the source "logillo". Errors always,
+	 * the rest only with debug logging on.
+	 */
+	public static function log( $message, $level = 'info' ) {
+		if ( 'error' !== $level && 'yes' !== Settings::get()['debug'] ) {
+			return;
+		}
+		if ( function_exists( 'wc_get_logger' ) ) {
+			wc_get_logger()->log( $level, $message, array( 'source' => 'logillo' ) );
+		}
+	}
+}

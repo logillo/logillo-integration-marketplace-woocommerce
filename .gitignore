@@ -1,0 +1,6 @@
+# Build output
+/dist/
+
+# OS and editor cruft
+.DS_Store
+.idea/

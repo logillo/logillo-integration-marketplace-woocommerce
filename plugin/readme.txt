@@ -1,0 +1,46 @@
+=== Logillo Shipping for WooCommerce ===
+Contributors: logillo
+Tags: shipping, shipping rates, labels, tracking, courier
+Requires at least: 6.2
+Tested up to: 7.0
+Requires PHP: 7.4
+Stable tag: 0.1.0
+License: GPLv2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+
+Live Logillo transport prices at checkout, booking from the order, carrier labels and tracking.
+
+== Description ==
+
+Logillo prices your parcel with the carriers on your Logillo contract and books the one your customer chose.
+
+* **Checkout:** your customers see live prices for each speed — economy, standard, express — or only the cheapest, with your markup and a free-shipping threshold.
+* **Booking:** "Book with Logillo" on the order, or for many orders at once from the orders list. A courier pickup is ordered with the booking when the carrier collects on request.
+* **Labels:** download the carrier's label from the order.
+* **Tracking:** the order follows the carrier's status every hour, and your customer's emails carry the carrier's tracking link.
+
+You need a Logillo account. Ask Logillo for one at https://logillo.com, then create an integration and its API key under Company → Integrations in the Logillo portal.
+
+Prices are Logillo's, without VAT; WooCommerce adds tax as your shipping tax settings say. Deliveries within the European Union.
+
+== Installation ==
+
+1. Upload the plugin in Plugins → Add New → Upload Plugin, and activate it.
+2. In WooCommerce → Settings → Shipping → Logillo, paste the API key and check the collection address and contact phone. Saving connects the key.
+3. In WooCommerce → Settings → Shipping, add "Logillo" to your shipping zones and set what each zone offers.
+4. Give your products weights and sizes: carriers price on them.
+
+== Frequently Asked Questions ==
+
+= What if the carriers answer slowly? =
+
+Checkout waits up to 20 seconds (you can change it). A price search still running is picked up on the next checkout update. You can set a price to offer when no price arrives in time.
+
+= The order was booked days after checkout. Which price applies? =
+
+A quote holds for 24 hours and for the collection date it was given. When it no longer does, booking prices the order again for the next collection date, with the same service where possible, and notes the new price on the order.
+
+== Changelog ==
+
+= 0.1.0 =
+* First release: live prices at checkout, booking, labels, tracking.
