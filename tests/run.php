@@ -7,11 +7,12 @@
 define( 'ABSPATH', __DIR__ . '/' );
 
 $includes = dirname( __DIR__ ) . '/plugin/includes/';
-foreach ( array( 'Units', 'Parcels', 'Schedule', 'RateBook' ) as $class ) {
+foreach ( array( 'Units', 'Parcels', 'Schedule', 'RateBook', 'PointLimits' ) as $class ) {
 	require $includes . $class . '.php';
 }
 
 use Logillo\Shipping\Parcels;
+use Logillo\Shipping\PointLimits;
 use Logillo\Shipping\RateBook;
 use Logillo\Shipping\Schedule;
 use Logillo\Shipping\Units;
@@ -114,6 +115,19 @@ check( 'replacement: else the cheapest of the same tier', RateBook::replacement(
 check( 'replacement: else the cheapest', RateBook::replacement( $quotes, '', '', 'EUR' )['id'], 'eco-b' );
 check( 'replacement: another currency when the shop currency has none', RateBook::replacement( $quotes, '', '', 'SEK' )['id'], 'pln' );
 check( 'replacement: nothing priced', RateBook::replacement( array(), '', '', 'EUR' ), null );
+
+// Parcel terminal limits.
+$locker = array( 'maxPackages' => 1, 'maxWeightKg' => 30, 'maxLengthCm' => 36, 'maxWidthCm' => 60, 'maxHeightCm' => 64 );
+$box    = static function ( $quantity, $kg, $l, $w, $h ) {
+	return array( array( 'quantity' => $quantity, 'weightKg' => $kg, 'lengthCm' => $l, 'widthCm' => $w, 'heightCm' => $h ) );
+};
+check( 'a box within the compartment fits', PointLimits::fits( $locker, $box( 1, 5, 30, 20, 15 ) ), true );
+check( 'the stated sides are a compartment whichever is length', PointLimits::fits( $locker, $box( 1, 5, 62, 58, 30 ) ), true );
+check( 'a side over its rank does not fit', PointLimits::fits( $locker, $box( 1, 5, 70, 20, 15 ) ), false );
+check( 'too heavy does not fit', PointLimits::fits( $locker, $box( 1, 31, 30, 20, 15 ) ), false );
+check( 'too many packages do not fit', PointLimits::fits( $locker, $box( 2, 5, 30, 20, 15 ) ), false );
+check( 'a terminal stating no limits takes anything', PointLimits::fits( array(), $box( 5, 80, 200, 100, 100 ) ), true );
+check( 'two stated sides are read as length and width', PointLimits::fits( array( 'maxLengthCm' => 40, 'maxWidthCm' => 30 ), $box( 1, 1, 35, 31, 10 ) ), false );
 
 fwrite( STDOUT, sprintf( "%d checks, %d failed\n", $checks, $failures ) );
 exit( $failures ? 1 : 0 );

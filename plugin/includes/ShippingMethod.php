@@ -4,15 +4,16 @@ namespace Logillo\Shipping;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * The Logillo shipping method: live Logillo prices at checkout, in the
- * shipping zones the shop adds it to.
+ * The Logillo courier: delivery to the customer's address, at Logillo's live
+ * prices with the shop's markup, or at a price the shop fixes. It also holds
+ * the plugin's shop-wide settings.
  */
 class ShippingMethod extends \WC_Shipping_Method {
 	public function __construct( $instance_id = 0 ) {
 		$this->id                 = Plugin::METHOD_ID;
 		$this->instance_id        = absint( $instance_id );
-		$this->method_title       = __( 'Logillo', 'logillo-shipping' );
-		$this->method_description = __( 'Live transport prices from Logillo at checkout. Book the order with Logillo from the order page, print the carrier label and follow the delivery.', 'logillo-shipping' );
+		$this->method_title       = __( 'Logillo courier', 'logillo-shipping' );
+		$this->method_description = __( "Delivery to the customer's address by a Logillo carrier, at Logillo's live price or at your own. Book the order with Logillo from the order page, print the carrier label and follow the delivery.", 'logillo-shipping' );
 		$this->supports           = array( 'shipping-zones', 'instance-settings', 'instance-settings-modal', 'settings' );
 		$this->init();
 	}
@@ -45,11 +46,16 @@ class ShippingMethod extends \WC_Shipping_Method {
 				'description' => $connected,
 				'default'     => '',
 			),
-			'api_base'             => array(
-				'title'       => __( 'API address', 'logillo-shipping' ),
-				'type'        => 'text',
-				'description' => __( 'Leave as it is unless Logillo tells you otherwise.', 'logillo-shipping' ),
-				'default'     => 'https://api.logillo.com/api/v1',
+			'region'               => array(
+				'title'       => __( 'Region', 'logillo-shipping' ),
+				'type'        => 'select',
+				'default'     => Regions::DEFAULT_REGION,
+				'options'     => Regions::options(),
+				'description' => __( 'The Logillo region your company is in. Logillo tells you which.', 'logillo-shipping' ),
+			),
+			'test_connection'      => array(
+				'title' => __( 'Check the key', 'logillo-shipping' ),
+				'type'  => 'logillo_test',
 			),
 			'collection'           => array(
 				'title'       => __( 'Collection', 'logillo-shipping' ),
@@ -201,8 +207,34 @@ class ShippingMethod extends \WC_Shipping_Method {
 				'description' => __( "Shown for a service whose carrier Logillo doesn't name to your account.", 'logillo-shipping' ),
 				'default'     => __( 'Delivery', 'logillo-shipping' ),
 			),
+			'price_mode'     => array(
+				'title'   => __( 'Price', 'logillo-shipping' ),
+				'type'    => 'select',
+				'default' => 'live',
+				'options' => array(
+					'live'  => __( "Logillo's live price, with your markup", 'logillo-shipping' ),
+					'fixed' => __( 'A price you fix', 'logillo-shipping' ),
+				),
+			),
+			'fixed_cost'     => array(
+				'title'       => __( 'Fixed price', 'logillo-shipping' ),
+				'type'        => 'price',
+				'description' => __( 'With a fixed price, booking takes the cheapest courier service, or the cheapest of the speed below.', 'logillo-shipping' ),
+				'default'     => '',
+			),
+			'fixed_tier'     => array(
+				'title'   => __( 'Speed booked at a fixed price', 'logillo-shipping' ),
+				'type'    => 'select',
+				'default' => '',
+				'options' => array(
+					''         => __( 'Any — the cheapest', 'logillo-shipping' ),
+					'economy'  => __( 'Economy', 'logillo-shipping' ),
+					'standard' => __( 'Standard', 'logillo-shipping' ),
+					'express'  => __( 'Express', 'logillo-shipping' ),
+				),
+			),
 			'display'        => array(
-				'title'   => __( 'Offer', 'logillo-shipping' ),
+				'title'   => __( 'Offer at live prices', 'logillo-shipping' ),
 				'type'    => 'select',
 				'default' => 'tiers',
 				'options' => array(
@@ -264,9 +296,77 @@ class ShippingMethod extends \WC_Shipping_Method {
 	public function process_admin_options() {
 		$saved = parent::process_admin_options();
 		if ( ! $this->instance_id ) {
+			// The region may have changed, and with it the terminal lists.
+			delete_transient( Terminals::INDEX_CACHE );
+			delete_option( Terminals::INDEX_KEPT );
 			self::connect();
 		}
 		return $saved;
+	}
+
+	/**
+	 * The "Test connection" button: checks the key and region as entered,
+	 * before they are saved.
+	 */
+	public function generate_logillo_test_html( $key, $data ) {
+		ob_start();
+		?>
+		<tr valign="top">
+			<th scope="row" class="titledesc"><?php echo esc_html( $data['title'] ); ?></th>
+			<td class="forminp">
+				<button type="button" class="button" id="logillo-test-connection"><?php esc_html_e( 'Test connection', 'logillo-shipping' ); ?></button>
+				<span id="logillo-test-result" style="margin-left:8px"></span>
+				<script>
+				( function ( $ ) {
+					$( '#logillo-test-connection' ).on( 'click', function () {
+						var $result = $( '#logillo-test-result' ).text( <?php echo wp_json_encode( __( 'Checking…', 'logillo-shipping' ) ); ?> ).css( 'color', '' );
+						$.post( ajaxurl, {
+							action: 'logillo_test_connection',
+							_wpnonce: <?php echo wp_json_encode( wp_create_nonce( 'logillo_test_connection' ) ); ?>,
+							api_key: $( '#woocommerce_logillo_api_key' ).val(),
+							region: $( '#woocommerce_logillo_region' ).val()
+						} ).done( function ( response ) {
+							$result.text( response && response.data ? response.data : '' ).css( 'color', response && response.success ? '#007017' : '#b32d2e' );
+						} ).fail( function () {
+							$result.text( <?php echo wp_json_encode( __( 'The check could not run.', 'logillo-shipping' ) ); ?> ).css( 'color', '#b32d2e' );
+						} );
+					} );
+				}( jQuery ) );
+				</script>
+			</td>
+		</tr>
+		<?php
+		return ob_get_clean();
+	}
+
+	/** Answers the "Test connection" button. */
+	public static function ajax_test_connection() {
+		check_ajax_referer( 'logillo_test_connection' );
+		if ( ! current_user_can( 'manage_woocommerce' ) ) {
+			wp_send_json_error( __( 'You may not manage WooCommerce.', 'logillo-shipping' ), 403 );
+		}
+		$key    = isset( $_POST['api_key'] ) ? trim( sanitize_text_field( wp_unslash( $_POST['api_key'] ) ) ) : '';
+		$region = Regions::key( isset( $_POST['region'] ) ? sanitize_key( wp_unslash( $_POST['region'] ) ) : '' );
+		if ( '' === $key ) {
+			wp_send_json_error( __( 'Paste the API key first.', 'logillo-shipping' ) );
+		}
+		$name = Regions::options()[ $region ];
+		try {
+			$company = ( new ApiClient( Regions::api_base( $region ), $key ) )->own_company();
+			if ( ! is_array( $company ) || empty( $company['id'] ) ) {
+				wp_send_json_error( __( 'The key belongs to no company in Logillo.', 'logillo-shipping' ) );
+			}
+			$company_name = isset( $company['legalEntity']['name'] ) ? (string) $company['legalEntity']['name'] : (string) $company['id'];
+			/* translators: 1: the company the key belongs to, 2: a Logillo region */
+			wp_send_json_success( sprintf( __( 'Connected to %1$s in %2$s.', 'logillo-shipping' ), $company_name, $name ) );
+		} catch ( ApiError $e ) {
+			if ( 401 === $e->http_status || 403 === $e->http_status ) {
+				/* translators: %s: a Logillo region */
+				wp_send_json_error( sprintf( __( "This key isn't accepted in %s. Check the region and the key.", 'logillo-shipping' ), $name ) );
+			}
+			/* translators: %s: what Logillo answered */
+			wp_send_json_error( sprintf( __( 'Logillo could not be reached: %s', 'logillo-shipping' ), $e->describe() ) );
+		}
 	}
 
 	public static function connect() {
@@ -299,6 +399,10 @@ class ShippingMethod extends \WC_Shipping_Method {
 	public function calculate_shipping( $package = array() ) {
 		$settings = Settings::get();
 		if ( '' === $settings['party_id'] || '' === trim( $settings['api_key'] ) ) {
+			return;
+		}
+		if ( 'fixed' === $this->get_option( 'price_mode', 'live' ) ) {
+			$this->add_fixed_rate( $package );
 			return;
 		}
 		$request = Quoter::request_for_package( $package, $settings );
@@ -347,6 +451,29 @@ class ShippingMethod extends \WC_Shipping_Method {
 				)
 			);
 		}
+	}
+
+	/**
+	 * The shop's own price: no price search at checkout. Booking prices the
+	 * order and takes the cheapest courier service of the speed chosen.
+	 */
+	private function add_fixed_rate( array $package ) {
+		$cost = trim( (string) $this->get_option( 'fixed_cost', '' ) );
+		if ( '' === $cost ) {
+			return;
+		}
+		$free_from = (string) $this->get_option( 'free_from', '' );
+		$subtotal  = isset( $package['cart_subtotal'] ) ? (float) $package['cart_subtotal'] : 0.0;
+		$free      = '' !== trim( $free_from ) && $subtotal >= (float) wc_format_decimal( $free_from );
+		$this->add_rate(
+			array(
+				'id'        => $this->get_rate_id( 'fixed' ),
+				'label'     => $this->title,
+				'cost'      => $free ? 0 : (float) wc_format_decimal( $cost ),
+				'package'   => $package,
+				'meta_data' => array( '_logillo_tier' => (string) $this->get_option( 'fixed_tier', '' ) ),
+			)
+		);
 	}
 
 	private function add_fallback_rate( array $package ) {

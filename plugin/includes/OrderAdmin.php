@@ -33,9 +33,14 @@ final class OrderAdmin {
 		if ( ! Booking::is_booked( $order ) ) {
 			$chosen = Booking::chosen_quote( $order );
 			if ( $chosen ) {
-				echo '<p>' . esc_html__( 'Chosen at checkout:', 'logillo-shipping' ) . ' ' . esc_html( $chosen['name'] ) . '<br>';
-				/* translators: %s: Logillo's price for the shipment */
-				echo esc_html( sprintf( __( "Logillo's price: %s", 'logillo-shipping' ), wp_strip_all_tags( wc_price( $chosen['sellPrice'] / 100, array( 'currency' => $chosen['currency'] ) ) ) ) ) . '</p>';
+				echo '<p>' . esc_html__( 'Chosen at checkout:', 'logillo-shipping' ) . ' ' . esc_html( $chosen['name'] );
+				if ( '' !== $chosen['id'] ) {
+					/* translators: %s: Logillo's price for the shipment */
+					echo '<br>' . esc_html( sprintf( __( "Logillo's price: %s", 'logillo-shipping' ), wp_strip_all_tags( wc_price( $chosen['sellPrice'] / 100, array( 'currency' => $chosen['currency'] ) ) ) ) );
+				} else {
+					echo '<br>' . esc_html__( 'Booking prices it.', 'logillo-shipping' );
+				}
+				echo '</p>';
 			} else {
 				echo '<p>' . esc_html__( 'This order did not choose Logillo at checkout. Booking prices it now and takes the cheapest service.', 'logillo-shipping' ) . '</p>';
 			}

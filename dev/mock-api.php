@@ -39,6 +39,21 @@ function answer( $status, $payload ) {
 	exit;
 }
 
+// The parcel terminal lists, as Logillo publishes them in public storage:
+// three terminals of one example network in Estonia. Tartu's takes 5 kg at
+// most; Narva's stands at a place no service delivers to.
+$terminals = array(
+	array( 'id' => 'pt-tln-1', 'placeId' => 'place-tln-1', 'name' => 'Harbour locker', 'kind' => 'locker', 'street' => 'Example street 1', 'city' => 'Tallinn', 'postalCode' => '10111', 'maxPackages' => 1, 'maxWeightKg' => 30, 'maxLengthCm' => 60, 'maxWidthCm' => 36, 'maxHeightCm' => 60 ),
+	array( 'id' => 'pt-nrv-1', 'placeId' => 'place-none', 'name' => 'Closed street locker', 'kind' => 'locker', 'street' => 'Example street 3', 'city' => 'Narva', 'postalCode' => '20101', 'maxPackages' => 1, 'maxWeightKg' => 30 ),
+	array( 'id' => 'pt-trt-1', 'placeId' => 'place-trt-1', 'name' => 'Market locker', 'kind' => 'locker', 'street' => 'Example street 2', 'city' => 'Tartu', 'postalCode' => '50101', 'maxWeightKg' => 5 ),
+);
+if ( 'GET' === $method && '/lists/v1/index.json' === $path ) {
+	answer( 200, array( 'countries' => array( 'EE' => array( array( 'key' => 'example-lockers', 'network' => 'Example Lockers', 'points' => count( $terminals ), 'file' => 'EE/example-lockers-0123456789ab.json' ) ) ) ) );
+}
+if ( 'GET' === $method && '/lists/v1/EE/example-lockers-0123456789ab.json' === $path ) {
+	answer( 200, array( 'country' => 'EE', 'key' => 'example-lockers', 'network' => 'Example Lockers', 'points' => $terminals ) );
+}
+
 if ( 'Bearer test-key' !== $auth ) {
 	answer( 401, array( 'error' => array( 'kind' => 'unauthorized', 'code' => 'UNAUTHORIZED', 'message' => 'The API key is not valid.' ) ) );
 }
@@ -69,8 +84,9 @@ if ( 'GET' === $method && '/tenancy/parties' === $route ) {
 	answer( 200, array( 'data' => array( array( 'id' => '01900000-0000-7000-8000-00000000c0de', 'legalEntity' => array( 'name' => 'Example Shop OÜ' ) ) ) ) );
 }
 if ( 'POST' === $method && '/shipments/shipment-pricings' === $route ) {
-	$request = json_decode( $body, true );
-	if ( empty( $request['packages'] ) || empty( $request['deliveryPostalCode'] ) ) {
+	$request  = json_decode( $body, true );
+	$to_place = ! empty( $request['deliveryPickupPointPlaceId'] );
+	if ( empty( $request['packages'] ) || ( ! $to_place && empty( $request['deliveryPostalCode'] ) ) ) {
 		answer( 422, array( 'error' => array( 'kind' => 'validation', 'code' => 'VALIDATION_FAILED', 'message' => 'The request is not valid.', 'details' => array( array( 'field' => 'packages', 'reason' => 'Required.' ) ) ) ) );
 	}
 	// Every search is a pricing of its own with quotes of its own: ids end
@@ -78,10 +94,28 @@ if ( 'POST' === $method && '/shipments/shipment-pricings' === $route ) {
 	$counter = sys_get_temp_dir() . '/logillo-mock-pricings';
 	$number  = (int) ( is_file( $counter ) ? file_get_contents( $counter ) : 0 ) + 1;
 	file_put_contents( $counter, (string) $number );
+	if ( $to_place ) {
+		file_put_contents( sys_get_temp_dir() . '/logillo-mock-place-' . $number, (string) $request['deliveryPickupPointPlaceId'] );
+	}
 	answer( 201, array( 'data' => array( 'id' => sprintf( '01900000-0000-7000-8000-%010xaa', $number ) ) ) );
 }
 if ( 'POST' === $method && preg_match( '#^/shipments/shipment-pricings/([^/]+)/quotes$#', $route, $m ) ) {
-	$base = substr( $m[1], 0, -2 );
+	$base  = substr( $m[1], 0, -2 );
+	$place = sys_get_temp_dir() . '/logillo-mock-place-' . hexdec( substr( $m[1], 24, 10 ) );
+	if ( is_file( $place ) ) {
+		// A delivery to a place of terminals: two services deliver to its
+		// terminal, quotes t1 and t2; none to the place no service reaches.
+		$quotes = array();
+		foreach ( $terminals as $terminal ) {
+			if ( $terminal['placeId'] !== file_get_contents( $place ) || 'place-none' === $terminal['placeId'] ) {
+				continue;
+			}
+			$point    = array( 'id' => $terminal['id'], 'network' => 'Example Lockers', 'name' => $terminal['name'], 'kind' => 'locker', 'placeId' => $terminal['placeId'] );
+			$quotes[] = quote( $base . 't1', 290, 'economy', 'Economy', 'Example Lockers Economy', 1, 3, 'drop_off' ) + array( 'deliveryPickupPoint' => $point );
+			$quotes[] = quote( $base . 't2', 350, 'standard', 'Standard', 'Example Lockers Standard', 1, 2, 'drop_off' ) + array( 'deliveryPickupPoint' => $point );
+		}
+		answer( 200, array( 'data' => array( 'shipmentPricingId' => $m[1], 'status' => 'completed', 'quotes' => $quotes, 'errors' => array() ) ) );
+	}
 	answer(
 		200,
 		array(

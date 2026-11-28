@@ -4,7 +4,7 @@ Tags: shipping, shipping rates, labels, tracking, courier
 Requires at least: 6.2
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 0.1.0
+Stable tag: 0.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -14,7 +14,8 @@ Live Logillo transport prices at checkout, booking from the order, carrier label
 
 Logillo prices your parcel with the carriers on your Logillo contract and books the one your customer chose.
 
-* **Checkout:** your customers see live prices for each speed — economy, standard, express — or only the cheapest, with your markup and a free-shipping threshold.
+* **Courier:** your customers see live prices for each speed — economy, standard, express — or only the cheapest, with your markup and a free-shipping threshold; or a price you fix.
+* **Parcel terminals:** add a parcel terminal option per network at your own price. The customer picks the terminal from the network's full list, and checkout checks that Logillo delivers there before the order is paid.
 * **Booking:** "Book with Logillo" on the order, or for many orders at once from the orders list. A courier pickup is ordered with the booking when the carrier collects on request.
 * **Labels:** download the carrier's label from the order.
 * **Tracking:** the order follows the carrier's status every hour, and your customer's emails carry the carrier's tracking link.
@@ -26,8 +27,8 @@ Prices are Logillo's, without VAT; WooCommerce adds tax as your shipping tax set
 == Installation ==
 
 1. Upload the plugin in Plugins → Add New → Upload Plugin, and activate it.
-2. In WooCommerce → Settings → Shipping → Logillo, paste the API key and check the collection address and contact phone. Saving connects the key.
-3. In WooCommerce → Settings → Shipping, add "Logillo" to your shipping zones and set what each zone offers.
+2. In WooCommerce → Settings → Shipping → Logillo, choose your region and paste the API key; "Test connection" checks them. Check the collection address and contact phone, and save.
+3. In WooCommerce → Settings → Shipping, add "Logillo courier" and one "Logillo parcel terminal" per network to your shipping zones, and set their names and prices.
 4. Give your products weights and sizes: carriers price on them.
 
 == Frequently Asked Questions ==
@@ -41,6 +42,11 @@ Checkout waits up to 20 seconds (you can change it). A price search still runnin
 A quote holds for 24 hours and for the collection date it was given. When it no longer does, booking prices the order again for the next collection date, with the same service where possible, and notes the new price on the order.
 
 == Changelog ==
+
+= 0.2.0 =
+* Parcel terminals: one shipping method per network at your own price; the customer picks the terminal at checkout, and the order books to it.
+* Courier at a price you fix, beside Logillo's live price.
+* Region and API key replace the API address; "Test connection" checks them before saving.
 
 = 0.1.0 =
 * First release: live prices at checkout, booking, labels, tracking.

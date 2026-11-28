@@ -24,14 +24,19 @@ $check    = static function ( $name, $ok, $detail = '' ) use ( &$failures ) {
 
 // Where dev/mock-api.php listens, as seen from this WordPress.
 $mock = getenv( 'LOGILLO_MOCK' ) ? getenv( 'LOGILLO_MOCK' ) : 'http://wordpress:9099';
+$shown_regions = Logillo\Shipping\Regions::options();
+// The plugin's addresses point at the mock, as a test site's wp-config.php does.
+define( 'LOGILLO_SHIPPING_API_BASE', $mock . '/api/v1' );
+define( 'LOGILLO_SHIPPING_LISTS_BASE', $mock . '/lists/v1/' );
 wp_remote_request( $mock . '/__requests', array( 'method' => 'DELETE' ) );
+delete_transient( Logillo\Shipping\Terminals::INDEX_CACHE );
 
 $previous = get_option( Settings::OPTION, false );
 update_option(
 	Settings::OPTION,
 	array(
 		'api_key'             => 'test-key',
-		'api_base'            => $mock . '/api/v1',
+		'region'              => 'dev',
 		'pickup_company'      => 'Example Shop OÜ',
 		'pickup_contact_name' => 'Example Person',
 		'pickup_phone'        => '+3725xxxxxxx',
@@ -45,6 +50,8 @@ update_option(
 ShippingMethod::connect();
 $settings = Settings::get();
 $check( 'the key connects and names its company', 'Example Shop OÜ' === $settings['party_name'], $settings['party_name'] );
+$check( 'shops see only the real regions; Development needs the test-site switch', array( 'eu-north' ) === array_keys( $shown_regions ), implode( ', ', array_keys( $shown_regions ) ) );
+$check( 'a region not listed falls back to the default, and the addresses come with it', 'eu-north' === $settings['region'] && $mock . '/api/v1' === $settings['api_base'] && $mock . '/lists/v1/' === $settings['lists_base'] );
 
 $product = new WC_Product_Simple();
 $product->set_name( 'Logillo smoke test mug' );
@@ -197,7 +204,120 @@ foreach ( $again->rates as $rate ) {
 }
 $check( "checkout keeps showing its own search's quotes", in_array( $chosen->get_meta_data()['_logillo_quote_id'], $shown, true ) && ! array_intersect( array_slice( $quotes, 1 ), $shown ) );
 
+// ---- Parcel terminals ---------------------------------------------------------
+$sent_since = static function ( $mark ) use ( $mock ) {
+	$rows = preg_split( '/\n/', (string) wp_remote_retrieve_body( wp_remote_get( $mock . '/__requests' ) ), -1, PREG_SPLIT_NO_EMPTY );
+	return array_map(
+		static function ( $row ) {
+			return json_decode( $row, true );
+		},
+		array_slice( $rows, $mark )
+	);
+};
+$mark = count( $sent_since( 0 ) );
+
+$terminal_id = $zone->add_shipping_method( Logillo\Shipping\TerminalMethod::ID );
+update_option( 'woocommerce_' . Logillo\Shipping\TerminalMethod::ID . '_' . $terminal_id . '_settings', array( 'title' => 'Example parcel terminal', 'network' => 'example-lockers', 'cost' => '2.50', 'free_from' => '', 'tax_status' => 'taxable' ) );
+$terminal = new Logillo\Shipping\TerminalMethod( $terminal_id );
+$terminal->calculate_shipping( $package );
+$t_rates = array_values( $terminal->rates );
+$check( 'a parcel terminal method offers its own price', 1 === count( $t_rates ) && '2.5' === (string) $t_rates[0]->get_cost() && 'example-lockers' === $t_rates[0]->get_meta_data()['_logillo_network'] && 'EE' === $t_rates[0]->get_meta_data()['_logillo_country'], isset( $t_rates[0] ) ? $t_rates[0]->get_label() . ' = ' . $t_rates[0]->get_cost() : 'no rate' );
+$check( "the network's list is read from the published files", array( 'example-lockers' => 'Example Lockers' ) === Logillo\Shipping\Terminals::networks( 'EE' ) );
+
+$heavy = new WC_Product_Simple();
+$heavy->set_name( 'Logillo smoke test anvil' );
+$heavy->set_regular_price( '50.00' );
+$heavy->set_weight( '12' );
+$heavy->save();
+$weighed = static function ( $kg ) use ( $heavy, $package ) {
+	$heavy->set_weight( (string) $kg );
+	$heavy->save();
+	$cart = $package;
+	$cart['contents'] = array( array( 'data' => wc_get_product( $heavy->get_id() ), 'quantity' => 1, 'line_total' => 50 ) );
+	return $cart;
+};
+$fitting = static function ( $cart ) {
+	return array_map(
+		static function ( $point ) {
+			return $point['id'];
+		},
+		Logillo\Shipping\Terminals::fitting( 'EE', 'example-lockers', Logillo\Shipping\Quoter::packages_for_package( $cart, Settings::get() ) )
+	);
+};
+$check( 'a terminal is offered only for parcels within its limits', array( 'pt-tln-1', 'pt-nrv-1' ) === $fitting( $weighed( 12 ) ), implode( ' ', $fitting( $weighed( 12 ) ) ) );
+$too_heavy = new Logillo\Shipping\TerminalMethod( $terminal_id );
+$too_heavy->calculate_shipping( $weighed( 40 ) );
+$check( 'parcels no terminal takes get no terminal option', 0 === count( $too_heavy->rates ) );
+
+$to_place = Logillo\Shipping\Quoter::request_for_default_parcel( Settings::get(), 'place-tln-1' );
+$check( 'a delivery to a terminal names its place, not an address', 'place-tln-1' === $to_place['deliveryPickupPointPlaceId'] && ! isset( $to_place['deliveryPostalCode'] ) && false === $to_place['deliveryResidential'] );
+$available = Logillo\Shipping\TerminalCheck::run( $to_place, 'pt-tln-1', 'EUR', 10 );
+$check( 'a terminal Logillo delivers to checks available, at its cheapest quote', 'available' === $available['status'] && 't1' === substr( $available['quote']['id'], -2 ), $available['status'] );
+$unavailable = Logillo\Shipping\TerminalCheck::run( Logillo\Shipping\Quoter::request_for_default_parcel( Settings::get(), 'place-none' ), 'pt-nrv-1', 'EUR', 10 );
+$check( 'a terminal no service reaches checks unavailable', 'unavailable' === $unavailable['status'] );
+
+$line_order = static function ( $method_id, $instance, array $meta ) use ( $product ) {
+	$made = wc_create_order();
+	$made->add_product( $product, 1 );
+	$address = array( 'first_name' => 'Example', 'last_name' => 'Customer', 'company' => 'Example Company', 'address_1' => 'Näidise 2', 'city' => 'Tartu', 'postcode' => '50101', 'country' => 'EE', 'phone' => '+3725xxxxxxx' );
+	$made->set_address( $address, 'shipping' );
+	$made->set_address( $address + array( 'email' => 'customer@example.com' ), 'billing' );
+	$line = new WC_Order_Item_Shipping();
+	$line->set_method_title( 'Example delivery' );
+	$line->set_method_id( $method_id );
+	$line->set_instance_id( $instance );
+	foreach ( $meta as $key => $value ) {
+		$line->add_meta_data( $key, $value, true );
+	}
+	$made->add_item( $line );
+	$made->calculate_totals();
+	$made->save();
+	return $made;
+};
+$to_terminal = $line_order( Logillo\Shipping\TerminalMethod::ID, $terminal_id, array( '_logillo_point_id' => 'pt-tln-1', '_logillo_place_id' => 'place-tln-1', '_logillo_network' => 'example-lockers' ) );
+Booking::book( $to_terminal );
+$sent = $sent_since( $mark );
+$priced = $booked = array();
+foreach ( $sent as $entry ) {
+	if ( 'POST' === $entry['method'] && preg_match( '#/shipment-pricings$#', $entry['uri'] ) ) {
+		$priced[] = $entry['body'];
+	}
+	if ( 'POST' === $entry['method'] && false !== strpos( $entry['uri'], '/shipment-bookings' ) ) {
+		$booked[] = $entry['body'];
+	}
+}
+$last_priced = end( $priced );
+$last_booked = end( $booked );
+$check( 'booking a terminal order prices the delivery to its terminal', 'place-tln-1' === $last_priced['deliveryPickupPointPlaceId'] && ! isset( $last_priced['deliveryStreetLine1'] ) );
+$check( "booking a terminal order books the cheapest quote for that terminal, to the customer by name", 't1' === substr( $last_booked['shipmentQuoteId'], -2 ) && 'Example Customer' === $last_booked['recipientName'], wp_json_encode( array( $last_booked['shipmentQuoteId'], $last_booked['recipientName'] ) ) );
+
+$unreachable = $line_order( Logillo\Shipping\TerminalMethod::ID, $terminal_id, array( '_logillo_point_id' => 'pt-nrv-1', '_logillo_place_id' => 'place-none', '_logillo_network' => 'example-lockers' ) );
+$refused = '';
+try {
+	Booking::book( $unreachable );
+} catch ( RuntimeException $e ) {
+	$refused = $e->getMessage();
+}
+$check( 'a terminal no service reaches is not booked', false !== strpos( $refused, 'no service' ) && ! Booking::is_booked( wc_get_order( $unreachable->get_id() ) ), $refused );
+
+$mark  = count( $sent_since( 0 ) );
+$fixed = $line_order( Plugin::METHOD_ID, $instance_id, array( '_logillo_tier' => 'express' ) );
+Booking::book( $fixed );
+$fixed_booked = array_values(
+	array_filter(
+		$sent_since( $mark ),
+		static function ( $entry ) {
+			return 'POST' === $entry['method'] && false !== strpos( $entry['uri'], '/shipment-bookings' );
+		}
+	)
+);
+$check( 'a fixed-price courier order books the speed the shop chose', isset( $fixed_booked[0] ) && 'e3' === substr( $fixed_booked[0]['body']['shipmentQuoteId'], -2 ), isset( $fixed_booked[0] ) ? $fixed_booked[0]['body']['shipmentQuoteId'] : 'none' );
+
 // Leave the site as it was.
+foreach ( array( $to_terminal, $unreachable, $fixed ) as $made ) {
+	$made->delete( true );
+}
+$heavy->delete( true );
 foreach ( array( $order, $twin, $stale ) as $made ) {
 	$made->delete( true );
 }

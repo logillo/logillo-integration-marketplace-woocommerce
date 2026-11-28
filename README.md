@@ -14,14 +14,32 @@ order, labels, tracking — in `logillo-specs`:
 
 ## In WooCommerce
 
-* **Shipping zones.** "Logillo" is a shipping method the shop adds to its
-  zones. Each zone states the rates' title; what it offers — the cheapest
-  service of each speed, only the cheapest, or every service; the markup, a
-  percentage and a fixed amount, and the step the price is rounded up to;
-  the order amount from which the cheapest rate is free; a fallback price
-  while no Logillo price is at hand; and whether the rate is taxable.
-* **Settings** (WooCommerce → Settings → Shipping → Logillo): the API key and
-  address — saving connects and names the company; the collection place and
+* **Shipping methods.** The shop adds them to its zones:
+  * **Logillo courier** — delivery to the address. Its price is Logillo's
+    live price (the cheapest service of each speed, only the cheapest, or
+    every service; a markup in percent and a fixed amount, rounded up to a
+    step; a fallback price while no Logillo price is at hand), or a price the
+    shop fixes, booked at the cheapest service or the cheapest of a speed.
+  * **Logillo parcel terminal** — one per network, at a price the shop fixes.
+    The network list comes from Logillo's published terminal lists; saving
+    checks that the shop's contract delivers to the network.
+
+  Each states its name, a free-from amount and whether it is taxable.
+* **Terminals at checkout.** Under a chosen parcel terminal option, the
+  network's terminals in the customer's country that take the cart's
+  parcels, grouped by city, with a search box: a searchable select in the
+  classic checkout, a list in the checkout block (`assets/terminal-block.js`,
+  no build step). Picking one prices the delivery to it; a terminal Logillo
+  cannot reach is refused before the order is paid. A phone number is
+  required. The terminal is kept on the order's shipping line and shown in the
+  admin, the customer's order page and emails.
+* **Terminal lists.** Read from the address in the settings (public storage,
+  not the API): the index hourly, a list once until the index names a new
+  one; the last index read is kept for when the files cannot be reached.
+* **Settings** (WooCommerce → Settings → Shipping → Logillo): the region and
+  the API key — "Test connection" checks the pair before saving, and saving
+  connects and names the company. Each region's API and terminal list
+  addresses come with the plugin (`Regions.php`), so an update can move them; the collection place and
   contact, blank address fields taking the store address; the days to
   prepare an order, the same-day cut-off, courier pickups and their window;
   the box, the packaging weight, a product's default weight and the heaviest
@@ -32,7 +50,9 @@ order, labels, tracking — in `logillo-specs`:
   30 minutes, and a running one is joined again for 10. The chosen quote
   rides on the order's shipping line (`_logillo_*` meta).
 * **Booking.** "Book with Logillo" in the order's Logillo box, or the orders
-  list's bulk action. The idempotency key is the WooCommerce order key. The
+  list's bulk action. The idempotency key is the WooCommerce order key. An
+  order to a parcel terminal books the quote checked at checkout while it
+  holds, else the cheapest quote for that terminal. The
   booking is written onto the order's meta and noted on the order; a refusal
   is noted with Logillo's answer.
 * **Labels.** "Download label" in the order's Logillo box.
@@ -83,6 +103,17 @@ php -S 0.0.0.0:9099 dev/mock-api.php   # where WordPress can reach it
 wp eval-file dev/smoke.php             # LOGILLO_MOCK: the mock as WordPress sees it
 ```
 
-The script prices a cart, books three orders, reads statuses and the label,
-and removes what it made. A booking on Logillo's API is a real transport
+To click through a test site against the mock or Logillo's development
+region, its `wp-config.php` sets:
+
+```php
+define( 'LOGILLO_SHIPPING_DEV', true );                                 // lists the Development region
+define( 'LOGILLO_SHIPPING_API_BASE', 'http://localhost:9099/api/v1' );  // the mock instead of the region's API
+define( 'LOGILLO_SHIPPING_LISTS_BASE', 'http://localhost:9099/lists/v1/' );
+```
+
+The script prices a cart, books orders to addresses and to parcel terminals,
+reads statuses and the label, and removes what it made. The mock also serves
+terminal lists at `/lists/v1/`: set the plugin's terminal lists address to
+it. A booking on Logillo's API is a real transport
 order: tests book only on the mock.

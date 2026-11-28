@@ -14,12 +14,15 @@ final class Plugin {
 		add_filter(
 			'woocommerce_shipping_methods',
 			static function ( $methods ) {
-				$methods[ self::METHOD_ID ] = ShippingMethod::class;
+				$methods[ self::METHOD_ID ]    = ShippingMethod::class;
+				$methods[ TerminalMethod::ID ] = TerminalMethod::class;
 				return $methods;
 			}
 		);
 		add_filter( 'woocommerce_cart_shipping_packages', array( Quoter::class, 'mark_pending_packages' ) );
 
+		add_action( 'wp_ajax_logillo_test_connection', array( ShippingMethod::class, 'ajax_test_connection' ) );
+		TerminalCheckout::register();
 		OrderAdmin::register();
 		Tracking::register();
 	}

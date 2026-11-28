@@ -25,6 +25,11 @@ in `README.md`.
   `meta_query` — the posts store drops it.
 - One booking per order (the idempotency key is the WooCommerce order key)
   and one order per quote (a quote another order booked is priced again).
+- Parcel terminals come from Logillo's public static lists (index + one file
+  per country and network), never the API. A method stores the network's
+  `key`. The checkout block sends the picks with the order (checkout extension
+  data, namespace `logillo`); validation rewrites them onto the order's
+  shipping lines, because a draft order from an earlier attempt keeps old ones.
 - Never book on Logillo's API from a test: a booking is a real transport
   order. `dev/mock-api.php` stands in; `dev/smoke.php` drives it end to end.
 - Placeholder data only in examples and tests.

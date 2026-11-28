@@ -14,7 +14,7 @@ final class Settings {
 		$country = (string) get_option( 'woocommerce_default_country', '' );
 		return array(
 			'api_key'              => '',
-			'api_base'             => 'https://api.logillo.com/api/v1',
+			'region'               => Regions::DEFAULT_REGION,
 			'party_id'             => '',
 			'party_name'           => '',
 			'pickup_company'       => (string) get_bloginfo( 'name' ),
@@ -57,6 +57,10 @@ final class Settings {
 			}
 		}
 		$settings['pickup_country'] = strtoupper( trim( (string) $settings['pickup_country'] ) );
+		// The addresses come with the region, never from a setting.
+		$settings['region']     = Regions::key( $settings['region'] );
+		$settings['api_base']   = Regions::api_base( $settings['region'] );
+		$settings['lists_base'] = Regions::lists_base( $settings['region'] );
 		return $settings;
 	}
 

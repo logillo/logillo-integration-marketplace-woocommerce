@@ -18,16 +18,11 @@ final class Quoter {
 	/**
 	 * The price inquiry for a cart's shipping package; null until the
 	 * customer has given a country and postcode, or when nothing ships.
+	 * With $place_id it prices the delivery to that place of parcel
+	 * terminals instead of the address.
 	 */
-	public static function request_for_package( array $package, array $settings ) {
+	public static function request_for_package( array $package, array $settings, $place_id = '' ) {
 		$destination = isset( $package['destination'] ) && is_array( $package['destination'] ) ? $package['destination'] : array();
-		$lines       = array();
-		foreach ( isset( $package['contents'] ) ? (array) $package['contents'] : array() as $item ) {
-			$product = isset( $item['data'] ) ? $item['data'] : null;
-			if ( $product instanceof \WC_Product && $product->needs_shipping() ) {
-				$lines[] = self::line( $product, isset( $item['quantity'] ) ? (int) $item['quantity'] : 0 );
-			}
-		}
 		return self::request(
 			array(
 				'country'   => isset( $destination['country'] ) ? $destination['country'] : '',
@@ -38,14 +33,18 @@ final class Quoter {
 				'address_2' => isset( $destination['address_2'] ) ? $destination['address_2'] : '',
 				'company'   => '',
 			),
-			$lines,
+			self::package_lines( $package ),
 			$settings,
-			self::collection_date( $settings )
+			self::collection_date( $settings ),
+			$place_id
 		);
 	}
 
-	/** The price inquiry for an order, collected on the next collection date. */
-	public static function request_for_order( \WC_Order $order, array $settings ) {
+	/**
+	 * The price inquiry for an order, collected on the next collection date;
+	 * to the place of parcel terminals $place_id when given.
+	 */
+	public static function request_for_order( \WC_Order $order, array $settings, $place_id = '' ) {
 		$lines = array();
 		foreach ( $order->get_items() as $item ) {
 			if ( ! $item instanceof \WC_Order_Item_Product ) {
@@ -69,7 +68,45 @@ final class Quoter {
 			),
 			$lines,
 			$settings,
-			self::collection_date( $settings )
+			self::collection_date( $settings ),
+			$place_id
+		);
+	}
+
+	/**
+	 * A price inquiry for one parcel of the shop's default box and weight to
+	 * a place of parcel terminals: what a shop's contract check prices.
+	 */
+	public static function request_for_default_parcel( array $settings, $place_id ) {
+		$nowhere = array( 'country' => '', 'postcode' => '', 'city' => '', 'state' => '', 'address_1' => '', 'address_2' => '', 'company' => '' );
+		return self::request( $nowhere, array( array( 'quantity' => 1 ) ), $settings, self::collection_date( $settings ), $place_id );
+	}
+
+	/** The parcels a cart's shipping package ships as. */
+	public static function packages_for_package( array $package, array $settings ) {
+		return self::pack( self::package_lines( $package ), $settings );
+	}
+
+	private static function package_lines( array $package ) {
+		$lines = array();
+		foreach ( isset( $package['contents'] ) ? (array) $package['contents'] : array() as $item ) {
+			$product = isset( $item['data'] ) ? $item['data'] : null;
+			if ( $product instanceof \WC_Product && $product->needs_shipping() ) {
+				$lines[] = self::line( $product, isset( $item['quantity'] ) ? (int) $item['quantity'] : 0 );
+			}
+		}
+		return $lines;
+	}
+
+	private static function pack( array $lines, array $settings ) {
+		return Parcels::pack(
+			$lines,
+			array(
+				'default_weight'    => (float) $settings['default_weight'],
+				'packaging_weight'  => (float) $settings['packaging_weight'],
+				'box'               => array( (float) $settings['box_length'], (float) $settings['box_width'], (float) $settings['box_height'] ),
+				'max_parcel_weight' => (float) $settings['max_parcel_weight'],
+			)
 		);
 	}
 
@@ -166,21 +203,14 @@ final class Quoter {
 		);
 	}
 
-	private static function request( array $to, array $lines, array $settings, \DateTimeImmutable $collection ) {
+	private static function request( array $to, array $lines, array $settings, \DateTimeImmutable $collection, $place_id = '' ) {
 		$country  = strtoupper( trim( (string) $to['country'] ) );
 		$postcode = trim( (string) $to['postcode'] );
-		if ( '' === $country || '' === $postcode || '' === $settings['party_id'] ) {
+		$to_place = '' !== (string) $place_id;
+		if ( '' === $settings['party_id'] || ( ! $to_place && ( '' === $country || '' === $postcode ) ) ) {
 			return null;
 		}
-		$packages = Parcels::pack(
-			$lines,
-			array(
-				'default_weight'    => (float) $settings['default_weight'],
-				'packaging_weight'  => (float) $settings['packaging_weight'],
-				'box'               => array( (float) $settings['box_length'], (float) $settings['box_width'], (float) $settings['box_height'] ),
-				'max_parcel_weight' => (float) $settings['max_parcel_weight'],
-			)
-		);
+		$packages = self::pack( $lines, $settings );
 		if ( ! $packages ) {
 			return null;
 		}
@@ -207,6 +237,15 @@ final class Quoter {
 			'deliveryResidential' => '' === trim( (string) $to['company'] ),
 			'packages'            => $packages,
 		);
+		if ( $to_place ) {
+			// The place's own address is the delivery stop, and a terminal is
+			// no household.
+			foreach ( array( 'deliveryCountryCode', 'deliveryPostalCode', 'deliveryCity', 'deliveryRegion', 'deliveryStreetLine1', 'deliveryStreetLine2', 'deliveryCompanyName' ) as $field ) {
+				unset( $request[ $field ] );
+			}
+			$request['deliveryPickupPointPlaceId'] = (string) $place_id;
+			$request['deliveryResidential']        = false;
+		}
 		return array_filter(
 			$request,
 			static function ( $value ) {

@@ -27,20 +27,21 @@ final class Booking {
 	}
 
 	/**
-	 * The quote the customer chose at checkout, from the order's Logillo
-	 * shipping line; null when the order shipped with another method.
+	 * What the customer chose at checkout, from the order's Logillo shipping
+	 * line: the quote, with its id '' when checkout priced none (a fixed
+	 * price), and the parcel terminal for a delivery to one. Null when the
+	 * order shipped with another method.
 	 */
 	public static function chosen_quote( \WC_Order $order ) {
 		foreach ( $order->get_shipping_methods() as $line ) {
-			if ( Plugin::METHOD_ID !== $line->get_method_id() ) {
+			if ( ! in_array( $line->get_method_id(), array( Plugin::METHOD_ID, TerminalMethod::ID ), true ) ) {
 				continue;
 			}
-			$quote_id = (string) $line->get_meta( '_logillo_quote_id' );
-			if ( '' === $quote_id ) {
-				return null;
-			}
 			return array(
-				'id'               => $quote_id,
+				'id'               => (string) $line->get_meta( '_logillo_quote_id' ),
+				'pointId'          => (string) $line->get_meta( '_logillo_point_id' ),
+				'placeId'          => (string) $line->get_meta( '_logillo_place_id' ),
+				'terminal'         => TerminalMethod::ID === $line->get_method_id(),
 				'pickupDate'       => (string) $line->get_meta( '_logillo_pickup_date' ),
 				'validUntil'       => (string) $line->get_meta( '_logillo_valid_until' ),
 				'pickupMode'       => (string) $line->get_meta( '_logillo_pickup_mode' ),
@@ -121,28 +122,40 @@ final class Booking {
 	 * The checkout quote while it holds, its collection date is still to come
 	 * and no other order booked it; otherwise the order priced again for the
 	 * next collection date. A quote is booked once, and two carts alike share
-	 * one price search, so two orders can carry the same quote.
+	 * one price search, so two orders can carry the same quote. An order to a
+	 * parcel terminal is priced to that terminal and books a quote for it.
 	 */
 	private static function quote_to_book( \WC_Order $order, array $settings ) {
 		$chosen   = self::chosen_quote( $order );
 		$earliest = Quoter::collection_date( $settings )->format( 'Y-m-d' );
-		if ( $chosen && '' !== $chosen['pickupDate'] && $chosen['pickupDate'] >= $earliest
+		if ( $chosen && $chosen['terminal'] && ( '' === $chosen['pointId'] || '' === $chosen['placeId'] ) ) {
+			throw new \RuntimeException( __( 'The order names no parcel terminal.', 'logillo-shipping' ) );
+		}
+		if ( $chosen && '' !== $chosen['id'] && '' !== $chosen['pickupDate'] && $chosen['pickupDate'] >= $earliest
 			&& '' !== $chosen['validUntil'] && strtotime( $chosen['validUntil'] ) > time() + 600
 			&& ! self::booked_by_another_order( $chosen['id'], $order ) ) {
 			return $chosen;
 		}
 
-		$request = Quoter::request_for_order( $order, $settings );
+		$terminal = $chosen && $chosen['terminal'];
+		$request  = Quoter::request_for_order( $order, $settings, $terminal ? $chosen['placeId'] : '' );
 		if ( ! $request ) {
 			throw new \RuntimeException( __( 'The order has no shipping address with a country and postcode, or nothing in it ships.', 'logillo-shipping' ) );
 		}
 		$result = Quoter::price( $request, 60, false );
-		$quote  = $result ? RateBook::replacement(
-			$result['quotes'],
+		$quotes = $result ? $result['quotes'] : array();
+		if ( $terminal ) {
+			$quotes = TerminalCheck::quotes_for( $quotes, $chosen['pointId'] );
+		}
+		$quote = $result ? RateBook::replacement(
+			$quotes,
 			$chosen ? $chosen['carrierServiceId'] : '',
 			$chosen ? $chosen['tier'] : '',
 			$order->get_currency()
 		) : null;
+		if ( ! $quote && $terminal ) {
+			throw new \RuntimeException( __( 'Logillo has no service delivering this order to its parcel terminal. Book it in the Logillo portal, or ask the customer for another terminal.', 'logillo-shipping' ) );
+		}
 		if ( ! $quote ) {
 			throw new \RuntimeException( __( "No carrier priced this order's parcel. Check the products' weights and sizes and the shipping address.", 'logillo-shipping' ) );
 		}
@@ -179,7 +192,9 @@ final class Booking {
 
 	/** The booking request for the order on the quote. */
 	private static function request( \WC_Order $order, array $quote, array $settings ) {
-		$shipping = $order->has_shipping_address();
+		$chosen      = self::chosen_quote( $order );
+		$to_terminal = $chosen && $chosen['terminal'];
+		$shipping    = $order->has_shipping_address();
 		$first    = $shipping ? $order->get_shipping_first_name() : $order->get_billing_first_name();
 		$last     = $shipping ? $order->get_shipping_last_name() : $order->get_billing_last_name();
 		$company  = $shipping ? $order->get_shipping_company() : $order->get_billing_company();
@@ -196,7 +211,7 @@ final class Booking {
 			'shipmentQuoteId'      => $quote['id'],
 			'idempotencyKey'       => $order->get_order_key(),
 			'reference'            => (string) $order->get_order_number(),
-			'recipientName'        => '' !== trim( (string) $company ) ? $company : $person,
+			'recipientName'        => '' !== trim( (string) $company ) && ! $to_terminal ? $company : $person,
 			'deliveryContactName'  => $person,
 			'deliveryContactPhone' => $phone,
 			'deliveryContactEmail' => (string) $order->get_billing_email(),
