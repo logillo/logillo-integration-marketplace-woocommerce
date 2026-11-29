@@ -7,7 +7,7 @@
 define( 'ABSPATH', __DIR__ . '/' );
 
 $includes = dirname( __DIR__ ) . '/plugin/includes/';
-foreach ( array( 'Units', 'Parcels', 'Schedule', 'RateBook', 'PointLimits', 'Release', 'TerminalCheck', 'ContractCheck' ) as $class ) {
+foreach ( array( 'Units', 'Parcels', 'Schedule', 'RateBook', 'PointLimits', 'Release', 'TerminalCheck', 'ContractCheck', 'SyncPlan' ) as $class ) {
 	require $includes . $class . '.php';
 }
 
@@ -17,6 +17,7 @@ use Logillo\Shipping\PointLimits;
 use Logillo\Shipping\RateBook;
 use Logillo\Shipping\Release;
 use Logillo\Shipping\Schedule;
+use Logillo\Shipping\SyncPlan;
 use Logillo\Shipping\Units;
 
 $failures = 0;
@@ -158,19 +159,12 @@ check( 'an update file with a version not x.y.z offers nothing', Release::offer(
 check( 'a file that is no update file offers nothing', Release::offer( null, 'logillo-shipping' ), null );
 check( 'changelog lines are escaped', Release::changelog_html( array( 'changelog' => array( '1.0.0' => array( 'a <b> & "c"' ) ) ) ), '<h4>1.0.0</h4><ul><li>a &lt;b&gt; &amp; &quot;c&quot;</li></ul>' );
 
-// The contract check of a parcel terminal option, per country.
-$now         = 1800000000;
-$available   = array( 'status' => 'available', 'at' => $now - 100, 'tried' => $now - 100, 'failed' => false );
-$unavailable = array( 'status' => 'unavailable', 'at' => $now - 100, 'tried' => $now - 100, 'failed' => false );
-check( 'offered only where Logillo answered that it delivers', array( ContractCheck::offered( $available ), ContractCheck::offered( $unavailable ), ContractCheck::offered( null ), ContractCheck::offered( array( 'status' => 'pending' ) ) ), array( true, false, false, false ) );
-check( 'never checked: due now', ContractCheck::due( null, $now ), true );
-check( 'an answer holds for a day', array( ContractCheck::due( $available, $now ), ContractCheck::due( $available, $now + 86400 - 101 ), ContractCheck::due( $unavailable, $now + 86400 ) ), array( false, false, true ) );
-check( 'saving checks again at once', ContractCheck::due( $available, $now, true ), true );
+// What a parcel terminal option keeps of the contract checks, per country.
+$now       = 1800000000;
+$available = array( 'status' => 'available', 'at' => $now - 100, 'tried' => $now - 100, 'failed' => false );
+check( 'delivers only on an answer that it does', array( ContractCheck::offered( $available ), ContractCheck::offered( array( 'status' => 'unavailable' ) ), ContractCheck::offered( null ) ), array( true, false, false ) );
 $failed = ContractCheck::after( $available, array( 'status' => 'unavailable', 'error' => true ), $now );
 check( 'a try that cannot reach Logillo keeps the last answer', array( $failed['status'], $failed['at'], $failed['failed'] ), array( 'available', $now - 100, true ) );
-check( 'and is tried again within the hour', array( ContractCheck::due( $failed, $now + 3599 ), ContractCheck::due( $failed, $now + 3600 ) ), array( false, true ) );
-$waiting = ContractCheck::after( null, array( 'status' => 'pending' ), $now );
-check( 'no answer yet: not offered, tried again within the hour', array( ContractCheck::offered( $waiting ), ContractCheck::due( $waiting, $now + 3600 ) ), array( false, true ) );
 check( 'an answer replaces the record', ContractCheck::after( $available, array( 'status' => 'unavailable' ), $now ), array( 'status' => 'unavailable', 'at' => $now, 'tried' => $now, 'failed' => false ) );
 check(
 	'a 0.2.0 check becomes its country\'s record',
@@ -178,6 +172,37 @@ check(
 	array( 'EE' => array( 'status' => 'available', 'at' => 5, 'tried' => 5, 'failed' => false ) )
 );
 check( 'nothing saved: no records', ContractCheck::records( null ), array() );
+
+// The plan of a network sync.
+$zones    = array(
+	array( 'id' => 1, 'name' => 'Baltics', 'countries' => array( 'EE', 'LV' ), 'keys' => array( 'lockers-b' ) ),
+	array( 'id' => 2, 'name' => 'Finland', 'countries' => array( 'FI' ), 'keys' => array() ),
+	array( 'id' => 3, 'name' => 'Rest', 'countries' => array(), 'keys' => array() ),
+);
+$networks = array(
+	'EE' => array( 'lockers-a' => 'Lockers A', 'lockers-b' => 'Lockers B' ),
+	'LV' => array( 'lockers-a' => 'Lockers A' ),
+	'FI' => array(),
+);
+$tasks = SyncPlan::tasks( $zones, $networks );
+check(
+	'one task per zone and network, with the zone countries it has terminals in',
+	array_map(
+		static function ( $t ) {
+			return $t['zone'] . ' ' . $t['key'] . ' ' . implode( '+', $t['countries'] ) . ' ' . var_export( $t['outcome'], true );
+		},
+		$tasks
+	),
+	array( 'Baltics lockers-a EE+LV NULL', "Baltics lockers-b EE 'exists'" )
+);
+check( 'a network the zone has an option for is not checked', SyncPlan::next( $tasks ), 0 );
+$task = SyncPlan::advance( $tasks[0], SyncPlan::UNAVAILABLE );
+check( 'a country without delivery checks the next', array( $task['outcome'], $task['next'] ), array( null, 1 ) );
+check( 'the first country that delivers ends it: an option is made', SyncPlan::advance( $task, SyncPlan::AVAILABLE )['outcome'], 'deliver' );
+check( 'no country delivers: not delivered', SyncPlan::advance( $task, SyncPlan::UNAVAILABLE )['outcome'], SyncPlan::UNAVAILABLE );
+check( 'no answer and no delivery: no answer, to sync again', SyncPlan::advance( SyncPlan::advance( $tasks[0], SyncPlan::NO_ANSWER ), SyncPlan::UNAVAILABLE )['outcome'], SyncPlan::NO_ANSWER );
+$tasks[0]['outcome'] = 'created';
+check( 'every task ended: nothing next, all done', array( SyncPlan::next( $tasks ), SyncPlan::progress( $tasks ) ), array( null, array( 2, 2 ) ) );
 
 fwrite( STDOUT, sprintf( "%d checks, %d failed\n", $checks, $failures ) );
 exit( $failures ? 1 : 0 );

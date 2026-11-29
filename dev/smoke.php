@@ -243,35 +243,104 @@ $terminal_id     = $zone->add_shipping_method( Logillo\Shipping\TerminalMethod::
 $terminal_option = 'woocommerce_' . Logillo\Shipping\TerminalMethod::ID . '_' . $terminal_id . '_settings';
 $terminal_set    = array( 'title' => 'Example parcel terminal', 'network' => 'example-lockers', 'cost' => '2.50', 'free_from' => '', 'tax_status' => 'taxable' );
 update_option( $terminal_option, $terminal_set );
-$offered_by = static function ( array $cart ) use ( $terminal_id ) {
-	$method = new Logillo\Shipping\TerminalMethod( $terminal_id );
-	$method->calculate_shipping( $cart );
-	return array_values( $method->rates );
-};
-// The option is offered only where the shop's contract delivers to its network.
-$check( 'an option whose contract was never checked is not offered', array() === $offered_by( $package ) );
-Logillo\Shipping\TerminalMethod::check_all();
-$contract = get_option( $terminal_option )['contract'];
-$check( "the check finds the contract delivers to the network in the zone's country", isset( $contract['EE'] ) && 'available' === $contract['EE']['status'] && ! $contract['EE']['failed'], wp_json_encode( $contract ) );
-update_option( $terminal_option, $terminal_set + array( 'contract' => array( 'EE' => array( 'status' => 'unavailable', 'at' => time(), 'tried' => time(), 'failed' => false ) ) ) );
-$check( 'an option the contract does not deliver is not offered', array() === $offered_by( $package ) );
-Logillo\Shipping\TerminalMethod::check_all();
-$check( 'an answer holds until its day is over', 'unavailable' === get_option( $terminal_option )['contract']['EE']['status'] );
-Logillo\Shipping\TerminalMethod::check_all( true );
-$check( 'a forced check, as after a new key, asks again', 'available' === get_option( $terminal_option )['contract']['EE']['status'] );
-$offline = static function () {
-	return new WP_Error( 'http_request_failed', 'Logillo unreachable (smoke test)' );
-};
-add_filter( 'pre_http_request', $offline );
-Logillo\Shipping\TerminalMethod::check_all( true );
-remove_filter( 'pre_http_request', $offline );
-$kept = get_option( $terminal_option )['contract']['EE'];
-$check( 'a check that cannot reach Logillo keeps the last answer', 'available' === $kept['status'] && $kept['failed'], wp_json_encode( $kept ) );
 $terminal = new Logillo\Shipping\TerminalMethod( $terminal_id );
 $terminal->calculate_shipping( $package );
 $t_rates = array_values( $terminal->rates );
 $check( 'a parcel terminal method offers its own price', 1 === count( $t_rates ) && '2.5' === (string) $t_rates[0]->get_cost() && 'example-lockers' === $t_rates[0]->get_meta_data()['_logillo_network'] && 'EE' === $t_rates[0]->get_meta_data()['_logillo_country'], isset( $t_rates[0] ) ? $t_rates[0]->get_label() . ' = ' . $t_rates[0]->get_cost() : 'no rate' );
-$check( "the network's list is read from the published files", array( 'example-lockers' => 'Example Lockers' ) === Logillo\Shipping\Terminals::networks( 'EE' ) );
+$check( "the network's list is read from the published files", array( 'example-lockers' => 'Example Lockers', 'unserved-lockers' => 'Unserved Lockers' ) === Logillo\Shipping\Terminals::networks( 'EE' ) );
+
+// ---- Network sync -------------------------------------------------------------
+// The site's own zones and sync are put back at the end.
+$sync_before = get_option( Logillo\Shipping\NetworkSync::STATE, false );
+$sync_zone   = new WC_Shipping_Zone();
+$sync_zone->set_zone_name( 'Logillo smoke sync' );
+$sync_zone->add_location( 'EE', 'country' );
+$sync_zone->save();
+// A sync covers every zone of the site: options it makes in the site's own
+// zones are removed again.
+$smoke_zones = array( $zone->get_id(), $sync_zone->get_id() );
+$run_sync    = static function () use ( &$smoke_zones ) {
+	for ( $i = 0; $i < 50 && 'running' === ( Logillo\Shipping\NetworkSync::state()['status'] ?? '' ); $i++ ) {
+		Logillo\Shipping\NetworkSync::step();
+	}
+	$state = Logillo\Shipping\NetworkSync::state();
+	foreach ( $state['tasks'] as $task ) {
+		if ( 'created' === $task['outcome'] && ! in_array( $task['zone_id'], $smoke_zones, true ) ) {
+			( new WC_Shipping_Zone( $task['zone_id'] ) )->delete_shipping_method( $task['instance_id'] );
+			delete_option( 'woocommerce_logillo_terminal_' . $task['instance_id'] . '_settings' );
+		}
+	}
+	return $state;
+};
+$outcome = static function ( $state, $zone_id, $key ) {
+	foreach ( $state['tasks'] as $task ) {
+		if ( (int) $zone_id === $task['zone_id'] && $key === $task['key'] ) {
+			return $task;
+		}
+	}
+	return null;
+};
+$terminal_methods = static function ( $zone_id ) {
+	$found = array();
+	foreach ( ( new WC_Shipping_Zone( $zone_id ) )->get_shipping_methods( false ) as $method ) {
+		if ( $method instanceof Logillo\Shipping\TerminalMethod ) {
+			$found[] = $method;
+		}
+	}
+	return $found;
+};
+Settings::update( array( 'terminal_default_price' => '3.40' ) );
+
+// A key for another company starts the first sync on saving the settings.
+global $current_section;
+$current_section = Logillo\Shipping\SettingsPage::SECTION;
+Settings::update( array( 'party_id' => '' ) );
+delete_option( Logillo\Shipping\NetworkSync::STATE );
+Logillo\Shipping\SettingsPage::saved();
+$check( 'saving a key of another company starts a sync', 'running' === ( Logillo\Shipping\NetworkSync::state()['status'] ?? '' ) );
+$state = $run_sync();
+$made  = $outcome( $state, $sync_zone->get_id(), 'example-lockers' );
+$check( 'the sync ends', 'done' === $state['status'] && $state['finished'] > 0 );
+$check( 'a network the contract delivers to gets an option in the zone', $made && 'created' === $made['outcome'], wp_json_encode( $made ) );
+$added = $terminal_methods( $sync_zone->get_id() );
+$check(
+	'the option is named after the network, at the default price, switched off',
+	1 === count( $added ) && 'Example Lockers parcel terminal' === $added[0]->get_option( 'title' ) && '3.40' === $added[0]->get_option( 'cost' ) && 'example-lockers' === $added[0]->get_option( 'network' ) && ! $added[0]->is_enabled(),
+	isset( $added[0] ) ? $added[0]->get_option( 'title' ) . ' ' . $added[0]->get_option( 'cost' ) . ' ' . $added[0]->enabled : 'none'
+);
+$check( 'a switched-off option offers nothing at checkout', ! in_array( $added[0]->get_instance_id(), array_map( static function ( $m ) { return $m->get_instance_id(); }, ( new WC_Shipping_Zone( $sync_zone->get_id() ) )->get_shipping_methods( true ) ), true ) );
+$check( "the option's settings say the contract delivers", 'available' === ( get_option( 'woocommerce_logillo_terminal_' . $added[0]->get_instance_id() . '_settings' )['contract']['EE']['status'] ?? '' ) );
+$check( 'a network the contract does not deliver to gets none, and is reported', 'unavailable' === ( $outcome( $state, $sync_zone->get_id(), 'unserved-lockers' )['outcome'] ?? '' ) );
+$check( "a zone's own option is left as it is", 'exists' === ( $outcome( $state, $zone->get_id(), 'example-lockers' )['outcome'] ?? '' ) && '2.50' === get_option( $terminal_option )['cost'] && 'Example parcel terminal' === get_option( $terminal_option )['title'] );
+
+// Pressed again: nothing is added twice, nothing switched.
+update_option( 'woocommerce_logillo_terminal_' . $added[0]->get_instance_id() . '_settings', array_merge( get_option( 'woocommerce_logillo_terminal_' . $added[0]->get_instance_id() . '_settings' ), array( 'cost' => '4.10' ) ) );
+Logillo\Shipping\NetworkSync::start();
+$state = $run_sync();
+$again = $terminal_methods( $sync_zone->get_id() );
+$check( 'syncing again adds nothing twice and changes nothing', 'exists' === ( $outcome( $state, $sync_zone->get_id(), 'example-lockers' )['outcome'] ?? '' ) && 1 === count( $again ) && '4.10' === $again[0]->get_option( 'cost' ) && ! $again[0]->is_enabled() );
+
+// Logillo unreachable: reported, nothing made.
+$second = new WC_Shipping_Zone();
+$second->set_zone_name( 'Logillo smoke sync offline' );
+$second->add_location( 'EE', 'country' );
+$second->save();
+$smoke_zones[] = $second->get_id();
+Logillo\Shipping\NetworkSync::start();
+$offline = static function ( $pre, $args, $url ) {
+	return false !== strpos( $url, '/api/v1/' ) ? new WP_Error( 'http_request_failed', 'Logillo unreachable (smoke test)' ) : $pre;
+};
+add_filter( 'pre_http_request', $offline, 10, 3 );
+$state = $run_sync();
+remove_filter( 'pre_http_request', $offline, 10 );
+$check( 'Logillo unreachable: reported as no answer, no option made', 'no_answer' === ( $outcome( $state, $second->get_id(), 'example-lockers' )['outcome'] ?? '' ) && ! $terminal_methods( $second->get_id() ) );
+$second->delete();
+$sync_zone->delete();
+if ( false === $sync_before ) {
+	delete_option( Logillo\Shipping\NetworkSync::STATE );
+} else {
+	update_option( Logillo\Shipping\NetworkSync::STATE, $sync_before, false );
+}
 
 $heavy = new WC_Product_Simple();
 $heavy->set_name( 'Logillo smoke test anvil' );
@@ -397,6 +466,7 @@ if ( false === $previous ) {
 // The mock's terminal lists go; the site reads its own again.
 delete_transient( Logillo\Shipping\Terminals::INDEX_CACHE );
 delete_transient( Logillo\Shipping\Terminals::LIST_CACHE . md5( 'EE/example-lockers-0123456789ab.json' ) );
+delete_transient( Logillo\Shipping\Terminals::LIST_CACHE . md5( 'EE/unserved-lockers-0123456789ab.json' ) );
 if ( false === $kept_index ) {
 	delete_option( Logillo\Shipping\Terminals::INDEX_KEPT );
 } else {

@@ -4,7 +4,7 @@
  * Plugin URI:           https://logillo.com/woocommerce
  * Update URI:           https://github.com/logillo/logillo-integration-marketplace-woocommerce
  * Description:          Live Logillo transport prices at checkout, booking from the order, carrier labels and tracking.
- * Version:              0.2.2
+ * Version:              0.3.0
  * Requires at least:    6.2
  * Requires PHP:         7.4
  * Requires Plugins:     woocommerce
@@ -20,7 +20,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'LOGILLO_SHIPPING_VERSION', '0.2.2' );
+define( 'LOGILLO_SHIPPING_VERSION', '0.3.0' );
 define( 'LOGILLO_SHIPPING_FILE', __FILE__ );
 define( 'LOGILLO_SHIPPING_DIR', plugin_dir_path( __FILE__ ) );
 

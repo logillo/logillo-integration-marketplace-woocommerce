@@ -4,7 +4,7 @@ Tags: shipping, shipping rates, labels, tracking, courier
 Requires at least: 6.2
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 0.2.2
+Stable tag: 0.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -15,7 +15,7 @@ Live Logillo transport prices at checkout, booking from the order, carrier label
 Logillo prices your parcel with the carriers on your Logillo contract and books the one your customer chose.
 
 * **Courier:** your customers see live prices for each speed — economy, standard, express — or only the cheapest, with your markup and a free-shipping threshold; or a price you fix.
-* **Parcel terminals:** add a parcel terminal option per network at your own price. It is offered where your Logillo contract delivers to the network; the customer picks the terminal from the network's full list, and checkout checks that Logillo delivers there before the order is paid.
+* **Parcel terminals:** one option per network at your own price. "Sync networks" adds an option to your zones for each network your Logillo contract delivers to, switched off for you to price and switch on. The customer picks the terminal from the network's full list, and checkout checks that Logillo delivers there before the order is paid.
 * **Booking:** "Book with Logillo" on the order, or for many orders at once from the orders list. A courier pickup is ordered with the booking when the carrier collects on request.
 * **Labels:** download the carrier's label from the order.
 * **Tracking:** the order follows the carrier's status every hour, and your customer's emails carry the carrier's tracking link.
@@ -28,7 +28,7 @@ Prices are Logillo's, without VAT; WooCommerce adds tax as your shipping tax set
 
 1. Upload the plugin in Plugins → Add New → Upload Plugin, and activate it.
 2. In WooCommerce → Settings → Shipping → Logillo, choose your region and paste the API key; "Test connection" checks them. Check the collection address and contact phone, and save.
-3. In WooCommerce → Settings → Shipping, add "Logillo courier" and one "Logillo parcel terminal" per network to your shipping zones, and set their names and prices.
+3. In WooCommerce → Settings → Shipping, add "Logillo courier" to your shipping zones. Saving the key syncs the parcel terminal networks: each network your contract delivers to gets a "Logillo parcel terminal" option in your zones, at the default parcel terminal price and switched off. Set its name and price, and switch it on. "Sync networks" under Shipping → Logillo syncs again, for example after you add a zone or Logillo adds a network to your contract.
 4. Give your products weights and sizes: carriers price on them.
 5. Optionally, in Plugins, choose "Enable auto-updates" for Logillo Shipping: new versions then install on their own.
 
@@ -47,6 +47,10 @@ A quote holds for 24 hours and for the collection date it was given. When it no 
 WordPress shows "Update available" on the Plugins screen when Logillo releases a new version; update from there, or turn on auto-updates for the plugin.
 
 == Changelog ==
+
+= 0.3.0 =
+* "Sync networks" (Shipping → Logillo) adds a parcel terminal option to your zones for each network your Logillo contract delivers to, at a default price you set, switched off. It shows what it added, what was there already and what your contract does not deliver. It runs by itself once, after a new API key is saved, and never changes, switches or removes an option.
+* Every switched-on parcel terminal option is offered at checkout again; the daily contract check of 0.2.2 is gone. Picking a terminal Logillo cannot reach still asks the customer for another.
 
 = 0.2.2 =
 * The shop-wide settings — connection, collection, parcels — have their own tab, Shipping → Logillo, shared by the courier and parcel terminal methods. Saved settings carry over.

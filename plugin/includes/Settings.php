@@ -17,6 +17,7 @@ final class Settings {
 			'region'               => Regions::DEFAULT_REGION,
 			'party_id'             => '',
 			'party_name'           => '',
+			'terminal_default_price' => '0',
 			'pickup_company'       => (string) get_bloginfo( 'name' ),
 			'pickup_contact_name'  => '',
 			'pickup_phone'         => '',

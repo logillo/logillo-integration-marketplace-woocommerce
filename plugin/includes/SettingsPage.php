@@ -45,9 +45,14 @@ final class SettingsPage {
 		}
 		delete_transient( Terminals::INDEX_CACHE );
 		delete_option( Terminals::INDEX_KEPT );
+		$before = Settings::get()['party_id'];
 		self::connect();
-		// Every parcel terminal option checks the contract again.
-		wp_schedule_single_event( time(), TerminalMethod::CHECK_HOOK, array( true ) );
+		$after = Settings::get()['party_id'];
+		// A key for another company — the first one too — syncs the networks
+		// once; the page runs it as it loads.
+		if ( '' !== $after && $after !== $before ) {
+			NetworkSync::start();
+		}
 	}
 
 	private static function field( $key ) {
@@ -101,6 +106,21 @@ final class SettingsPage {
 				'is_option' => false,
 			),
 			array( 'id' => 'logillo_connection', 'type' => 'sectionend' ),
+
+			array(
+				'id'    => 'logillo_networks',
+				'title' => __( 'Parcel terminal networks', 'logillo-shipping' ),
+				'type'  => 'title',
+				'desc'  => __( 'Each parcel terminal network you offer is a "Logillo parcel terminal" option in your shipping zones, at a price you fix. The sync adds them for you.', 'logillo-shipping' ),
+			),
+			$text( 'terminal_default_price', __( 'Default parcel terminal price', 'logillo-shipping' ), 'text', __( 'The price of an option the sync adds, until you change it there.', 'logillo-shipping' ), array( 'default' => '0' ) ),
+			array(
+				'id'        => 'logillo_sync',
+				'title'     => __( 'Sync with your contract', 'logillo-shipping' ),
+				'type'      => 'logillo_sync',
+				'is_option' => false,
+			),
+			array( 'id' => 'logillo_networks', 'type' => 'sectionend' ),
 
 			array(
 				'id'    => 'logillo_collection',

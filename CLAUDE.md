@@ -32,9 +32,9 @@ in `README.md`.
   shipping lines, because a draft order from an earlier attempt keeps old ones.
 - Shop-wide settings are their own Shipping section (`SettingsPage`,
   id `logillo-settings`, never `logillo`: WooCommerce saves a section named
-  after a method id as that method's settings). A parcel terminal option is
-  offered only where its contract check says so (`ContractCheck`); never
-  checked means not offered.
+  after a method id as that method's settings). The network sync
+  (`NetworkSync`) only adds parcel terminal options, switched off; it never
+  changes, switches or removes one.
 - Updates come from this repository's GitHub releases (`Update URI`,
   `Updater.php`); `make release` publishes one to every shop — only on the
   user's word. The version lives in the header, `LOGILLO_SHIPPING_VERSION`

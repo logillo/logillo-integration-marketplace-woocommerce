@@ -21,16 +21,22 @@ order, labels, tracking — in `logillo-specs`:
     step; a fallback price while no Logillo price is at hand), or a price the
     shop fixes, booked at the cheapest service or the cheapest of a speed.
   * **Logillo parcel terminal** — one per network, at a price the shop fixes.
-    The network list comes from Logillo's published terminal lists. It is
-    offered only in the zone's countries where the shop's contract delivers
-    to the network (`ContractCheck.php`): one parcel of the shop's box priced
-    to a terminal of the network per country — when the option is saved,
-    by the hourly job `logillo_shipping_check_networks` daily after an
-    answer and hourly while there is none or Logillo could not be reached
-    (which keeps the last answer), and for every option at once after the
-    Logillo settings are saved. Never checked, it is not offered. The
-    option's settings say per country whether it is offered and why; a
-    change resets WooCommerce's stored rates.
+    The network list comes from Logillo's published terminal lists; saving
+    checks, per country of the zone, whether the shop's contract delivers to
+    the network and says so in the option's settings.
+* **Network sync** (`NetworkSync.php`, `SyncPlan.php`). "Sync networks" in
+  Shipping → Logillo: for every zone naming countries and every network with
+  terminals there, one contract check per country (a parcel of the shop's
+  box to the network's first terminal, never from the price cache) until one
+  delivers. A network the contract delivers to and the zone has no option
+  for gets one — "<network> parcel terminal", at the default parcel terminal
+  price, switched off. Options are never changed, switched or removed. The
+  page drives the sync one check per request (no background job), shows the
+  progress, and at the end a table of zone, network and result: added,
+  already there, not delivered, no answer. It runs by itself once, after the
+  settings are saved with a key of another company (the first key too); a
+  sync left unfinished goes on when the page opens again, and other admin
+  pages show a notice meanwhile. State: the option `logillo_network_sync`.
 
   Each states its name, a free-from amount and whether it is taxable.
 * **Terminals at checkout.** Under a chosen parcel terminal option, the

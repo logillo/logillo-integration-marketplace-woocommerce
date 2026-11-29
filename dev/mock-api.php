@@ -47,11 +47,29 @@ $terminals = array(
 	array( 'id' => 'pt-nrv-1', 'placeId' => 'place-none', 'name' => 'Closed street locker', 'kind' => 'locker', 'street' => 'Example street 3', 'city' => 'Narva', 'postalCode' => '20101', 'maxPackages' => 1, 'maxWeightKg' => 30 ),
 	array( 'id' => 'pt-trt-1', 'placeId' => 'place-trt-1', 'name' => 'Market locker', 'kind' => 'locker', 'street' => 'Example street 2', 'city' => 'Tartu', 'postalCode' => '50101', 'maxWeightKg' => 5 ),
 );
+// A second network, whose one terminal stands where no service delivers: a
+// contract without it.
+$unserved = array(
+	array( 'id' => 'pt-none-1', 'placeId' => 'place-none', 'name' => 'Unserved locker', 'kind' => 'locker', 'street' => 'Example street 4', 'city' => 'Narva', 'postalCode' => '20101' ),
+);
 if ( 'GET' === $method && '/lists/v1/index.json' === $path ) {
-	answer( 200, array( 'countries' => array( 'EE' => array( array( 'key' => 'example-lockers', 'network' => 'Example Lockers', 'points' => count( $terminals ), 'file' => 'EE/example-lockers-0123456789ab.json' ) ) ) ) );
+	answer(
+		200,
+		array(
+			'countries' => array(
+				'EE' => array(
+					array( 'key' => 'example-lockers', 'network' => 'Example Lockers', 'points' => count( $terminals ), 'file' => 'EE/example-lockers-0123456789ab.json' ),
+					array( 'key' => 'unserved-lockers', 'network' => 'Unserved Lockers', 'points' => count( $unserved ), 'file' => 'EE/unserved-lockers-0123456789ab.json' ),
+				),
+			),
+		)
+	);
 }
 if ( 'GET' === $method && '/lists/v1/EE/example-lockers-0123456789ab.json' === $path ) {
 	answer( 200, array( 'country' => 'EE', 'key' => 'example-lockers', 'network' => 'Example Lockers', 'points' => $terminals ) );
+}
+if ( 'GET' === $method && '/lists/v1/EE/unserved-lockers-0123456789ab.json' === $path ) {
+	answer( 200, array( 'country' => 'EE', 'key' => 'unserved-lockers', 'network' => 'Unserved Lockers', 'points' => $unserved ) );
 }
 
 // The newest release's update file, as a GitHub release carries it: a

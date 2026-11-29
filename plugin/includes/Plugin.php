@@ -27,15 +27,14 @@ final class Plugin {
 		Tracking::register();
 		Updater::register();
 
-		// Each parcel terminal option checks the shop's contract (ContractCheck).
-		add_action( TerminalMethod::CHECK_HOOK, array( TerminalMethod::class, 'check_all' ) );
-		// Activation schedules the job; an update installs without activating.
-		add_action( 'init', array( self::class, 'schedule' ) );
+		NetworkSync::register();
+		// 0.2.2 checked the contract hourly; that job is gone.
+		add_action( 'init', array( self::class, 'drop_contract_job' ) );
 	}
 
-	public static function schedule() {
-		if ( ! wp_next_scheduled( TerminalMethod::CHECK_HOOK ) ) {
-			wp_schedule_event( time() + 60, 'hourly', TerminalMethod::CHECK_HOOK );
+	public static function drop_contract_job() {
+		if ( wp_next_scheduled( 'logillo_shipping_check_networks' ) ) {
+			wp_unschedule_hook( 'logillo_shipping_check_networks' );
 		}
 	}
 
@@ -43,12 +42,10 @@ final class Plugin {
 		if ( ! wp_next_scheduled( self::CRON_HOOK ) ) {
 			wp_schedule_event( time() + 300, 'hourly', self::CRON_HOOK );
 		}
-		self::schedule();
 	}
 
 	public static function deactivate() {
 		wp_clear_scheduled_hook( self::CRON_HOOK );
-		wp_unschedule_hook( TerminalMethod::CHECK_HOOK );
 	}
 
 	/**
