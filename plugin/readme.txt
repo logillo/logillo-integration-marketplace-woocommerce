@@ -4,7 +4,7 @@ Tags: shipping, shipping rates, labels, tracking, courier
 Requires at least: 6.2
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 0.2.0
+Stable tag: 0.2.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -27,7 +27,7 @@ Prices are Logillo's, without VAT; WooCommerce adds tax as your shipping tax set
 == Installation ==
 
 1. Upload the plugin in Plugins → Add New → Upload Plugin, and activate it.
-2. In WooCommerce → Settings → Shipping → Logillo, choose your region and paste the API key; "Test connection" checks them. Check the collection address and contact phone, and save.
+2. In WooCommerce → Settings → Shipping → Logillo courier, choose your region and paste the API key; "Test connection" checks them. Check the collection address and contact phone, and save.
 3. In WooCommerce → Settings → Shipping, add "Logillo courier" and one "Logillo parcel terminal" per network to your shipping zones, and set their names and prices.
 4. Give your products weights and sizes: carriers price on them.
 5. Optionally, in Plugins, choose "Enable auto-updates" for Logillo Shipping: new versions then install on their own.
@@ -47,6 +47,9 @@ A quote holds for 24 hours and for the collection date it was given. When it no 
 WordPress shows "Update available" on the Plugins screen when Logillo releases a new version; update from there, or turn on auto-updates for the plugin.
 
 == Changelog ==
+
+= 0.2.1 =
+* Messages and setup steps name the settings tab as WooCommerce shows it: Shipping → Logillo courier.
 
 = 0.2.0 =
 * Parcel terminals: one shipping method per network at your own price; the customer picks the terminal at checkout, and the order books to it.

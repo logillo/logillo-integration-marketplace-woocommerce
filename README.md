@@ -36,7 +36,7 @@ order, labels, tracking — in `logillo-specs`:
 * **Terminal lists.** Read from the address in the settings (public storage,
   not the API): the index hourly, a list once until the index names a new
   one; the last index read is kept for when the files cannot be reached.
-* **Settings** (WooCommerce → Settings → Shipping → Logillo): the region and
+* **Settings** (WooCommerce → Settings → Shipping → Logillo courier): the region and
   the API key — "Test connection" checks the pair before saving, and saving
   connects and names the company. Each region's API and terminal list
   addresses come with the plugin (`Regions.php`), so an update can move them; the collection place and
@@ -83,7 +83,7 @@ order, labels, tracking — in `logillo-specs`:
 3. The admin creates an integration under Company → Integrations with the
    role `external.logistician`, and issues its API key.
 4. The shop uploads the zip (Plugins → Add New → Upload Plugin), pastes the
-   key under WooCommerce → Settings → Shipping → Logillo, checks the
+   key under WooCommerce → Settings → Shipping → Logillo courier, checks the
    collection address and phone, adds "Logillo" to its shipping zones, and
    gives its products weights and sizes.
 

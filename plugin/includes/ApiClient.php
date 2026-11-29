@@ -90,7 +90,7 @@ final class ApiClient {
 
 	private function raw( $method, $path, array $query, $body, $timeout ) {
 		if ( ! $this->configured() ) {
-			throw new ApiError( 'NOT_CONFIGURED', 'Enter the Logillo API key in WooCommerce → Settings → Shipping → Logillo.' );
+			throw new ApiError( 'NOT_CONFIGURED', 'Enter the Logillo API key in WooCommerce → Settings → Shipping → Logillo courier.' );
 		}
 		$url = $this->base . $path;
 		if ( $query ) {
