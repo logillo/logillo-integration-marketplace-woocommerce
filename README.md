@@ -21,8 +21,16 @@ order, labels, tracking — in `logillo-specs`:
     step; a fallback price while no Logillo price is at hand), or a price the
     shop fixes, booked at the cheapest service or the cheapest of a speed.
   * **Logillo parcel terminal** — one per network, at a price the shop fixes.
-    The network list comes from Logillo's published terminal lists; saving
-    checks that the shop's contract delivers to the network.
+    The network list comes from Logillo's published terminal lists. It is
+    offered only in the zone's countries where the shop's contract delivers
+    to the network (`ContractCheck.php`): one parcel of the shop's box priced
+    to a terminal of the network per country — when the option is saved,
+    by the hourly job `logillo_shipping_check_networks` daily after an
+    answer and hourly while there is none or Logillo could not be reached
+    (which keeps the last answer), and for every option at once after the
+    Logillo settings are saved. Never checked, it is not offered. The
+    option's settings say per country whether it is offered and why; a
+    change resets WooCommerce's stored rates.
 
   Each states its name, a free-from amount and whether it is taxable.
 * **Terminals at checkout.** Under a chosen parcel terminal option, the
@@ -36,7 +44,10 @@ order, labels, tracking — in `logillo-specs`:
 * **Terminal lists.** Read from the address in the settings (public storage,
   not the API): the index hourly, a list once until the index names a new
   one; the last index read is kept for when the files cannot be reached.
-* **Settings** (WooCommerce → Settings → Shipping → Logillo courier): the region and
+* **Settings** (WooCommerce → Settings → Shipping → Logillo, `SettingsPage.php`,
+  section `logillo-settings` — a section named after the courier's id
+  `logillo` would be saved as the courier's own settings; every field is
+  stored in the option `woocommerce_logillo_settings`): the region and
   the API key — "Test connection" checks the pair before saving, and saving
   connects and names the company. Each region's API and terminal list
   addresses come with the plugin (`Regions.php`), so an update can move them; the collection place and
@@ -83,7 +94,7 @@ order, labels, tracking — in `logillo-specs`:
 3. The admin creates an integration under Company → Integrations with the
    role `external.logistician`, and issues its API key.
 4. The shop uploads the zip (Plugins → Add New → Upload Plugin), pastes the
-   key under WooCommerce → Settings → Shipping → Logillo courier, checks the
+   key under WooCommerce → Settings → Shipping → Logillo, checks the
    collection address and phone, adds "Logillo" to its shipping zones, and
    gives its products weights and sizes.
 

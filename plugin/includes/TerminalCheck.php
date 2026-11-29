@@ -18,14 +18,16 @@ final class TerminalCheck {
 	/**
 	 * Checks a terminal for a price search $request already made to its
 	 * place. Returns the status and, when available, the quote with the
-	 * search's id and collection date.
+	 * search's id and collection date. Without $use_cache the search is its
+	 * own: a contract check always asks Logillo.
 	 */
-	public static function run( array $request, $point_id, $currency, $timeout ) {
+	public static function run( array $request, $point_id, $currency, $timeout, $use_cache = true ) {
 		try {
-			$result = Quoter::price( $request, $timeout );
+			$result = Quoter::price( $request, $timeout, $use_cache );
 		} catch ( ApiError $e ) {
 			Plugin::log( sprintf( 'Checking parcel terminal %s failed: %s', $point_id, $e->describe() ), 'error' );
-			return array( 'status' => self::UNAVAILABLE );
+			// Refused at checkout; `error` keeps a contract check's last answer.
+			return array( 'status' => self::UNAVAILABLE, 'error' => true );
 		}
 		if ( ! $result ) {
 			return array( 'status' => self::PENDING );

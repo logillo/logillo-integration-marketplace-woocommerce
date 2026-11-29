@@ -30,6 +30,8 @@ define( 'LOGILLO_SHIPPING_API_BASE', $mock . '/api/v1' );
 define( 'LOGILLO_SHIPPING_LISTS_BASE', $mock . '/lists/v1/' );
 define( 'LOGILLO_SHIPPING_UPDATE_URL', $mock . '/update.json' );
 wp_remote_request( $mock . '/__requests', array( 'method' => 'DELETE' ) );
+// The site's own terminal lists, put back at the end.
+$kept_index = get_option( Logillo\Shipping\Terminals::INDEX_KEPT, false );
 delete_transient( Logillo\Shipping\Terminals::INDEX_CACHE );
 
 $previous = get_option( Settings::OPTION, false );
@@ -48,7 +50,7 @@ update_option(
 		'pickup_country'      => 'EE',
 	)
 );
-ShippingMethod::connect();
+Logillo\Shipping\SettingsPage::connect();
 $settings = Settings::get();
 $check( 'the key connects and names its company', 'Example Shop OÜ' === $settings['party_name'], $settings['party_name'] );
 // Development is listed only where wp-config.php sets the test-site switch;
@@ -56,6 +58,23 @@ $check( 'the key connects and names its company', 'Example Shop OÜ' === $settin
 $dev_site = defined( 'LOGILLO_SHIPPING_DEV' ) && LOGILLO_SHIPPING_DEV;
 $check( 'shops see only the real regions; Development needs the test-site switch', ( $dev_site ? array( 'eu-north', 'dev' ) : array( 'eu-north' ) ) === array_keys( $shown_regions ), implode( ', ', array_keys( $shown_regions ) ) );
 $check( 'a region not listed falls back to the default, and the addresses come with it', ( $dev_site ? 'dev' : 'eu-north' ) === $settings['region'] && $mock . '/api/v1' === $settings['api_base'] && $mock . '/lists/v1/' === $settings['lists_base'], $settings['region'] );
+
+// The shop-wide settings are their own section, Shipping → Logillo, not the courier's.
+require_once WC()->plugin_path() . '/includes/admin/class-wc-admin-settings.php';
+$sections = apply_filters( 'woocommerce_get_sections_shipping', array() );
+$check( 'Shipping has a Logillo section, and the courier no tab of its own', 'Logillo' === ( $sections[ Logillo\Shipping\SettingsPage::SECTION ] ?? '' ) && ! ( new Logillo\Shipping\ShippingMethod() )->has_settings(), wp_json_encode( $sections ) );
+$fields = apply_filters( 'woocommerce_get_settings_shipping', array(), Logillo\Shipping\SettingsPage::SECTION );
+$posted = array();
+foreach ( $fields as $field ) {
+	if ( preg_match( '/^' . preg_quote( Settings::OPTION, '/' ) . '\[(\w+)\]$/', $field['id'] ?? '', $m ) ) {
+		$posted[ $m[1] ] = (string) $settings[ $m[1] ];
+	}
+}
+$posted['pickup_city'] = 'Tartu';
+WC_Admin_Settings::save_fields( $fields, array( Settings::OPTION => $posted ) );
+$after_save = get_option( Settings::OPTION );
+$check( 'saving the section changes its fields and keeps the connection and the key', 'Tartu' === $after_save['pickup_city'] && $settings['party_id'] === $after_save['party_id'] && 'test-key' === $after_save['api_key'] && ! isset( $after_save['logillo_test'] ), wp_json_encode( array_diff_key( $after_save, array( 'api_key' => 1 ) ) ) );
+Settings::update( array( 'pickup_city' => $settings['pickup_city'] ) );
 
 $product = new WC_Product_Simple();
 $product->set_name( 'Logillo smoke test mug' );
@@ -220,8 +239,34 @@ $sent_since = static function ( $mark ) use ( $mock ) {
 };
 $mark = count( $sent_since( 0 ) );
 
-$terminal_id = $zone->add_shipping_method( Logillo\Shipping\TerminalMethod::ID );
-update_option( 'woocommerce_' . Logillo\Shipping\TerminalMethod::ID . '_' . $terminal_id . '_settings', array( 'title' => 'Example parcel terminal', 'network' => 'example-lockers', 'cost' => '2.50', 'free_from' => '', 'tax_status' => 'taxable' ) );
+$terminal_id     = $zone->add_shipping_method( Logillo\Shipping\TerminalMethod::ID );
+$terminal_option = 'woocommerce_' . Logillo\Shipping\TerminalMethod::ID . '_' . $terminal_id . '_settings';
+$terminal_set    = array( 'title' => 'Example parcel terminal', 'network' => 'example-lockers', 'cost' => '2.50', 'free_from' => '', 'tax_status' => 'taxable' );
+update_option( $terminal_option, $terminal_set );
+$offered_by = static function ( array $cart ) use ( $terminal_id ) {
+	$method = new Logillo\Shipping\TerminalMethod( $terminal_id );
+	$method->calculate_shipping( $cart );
+	return array_values( $method->rates );
+};
+// The option is offered only where the shop's contract delivers to its network.
+$check( 'an option whose contract was never checked is not offered', array() === $offered_by( $package ) );
+Logillo\Shipping\TerminalMethod::check_all();
+$contract = get_option( $terminal_option )['contract'];
+$check( "the check finds the contract delivers to the network in the zone's country", isset( $contract['EE'] ) && 'available' === $contract['EE']['status'] && ! $contract['EE']['failed'], wp_json_encode( $contract ) );
+update_option( $terminal_option, $terminal_set + array( 'contract' => array( 'EE' => array( 'status' => 'unavailable', 'at' => time(), 'tried' => time(), 'failed' => false ) ) ) );
+$check( 'an option the contract does not deliver is not offered', array() === $offered_by( $package ) );
+Logillo\Shipping\TerminalMethod::check_all();
+$check( 'an answer holds until its day is over', 'unavailable' === get_option( $terminal_option )['contract']['EE']['status'] );
+Logillo\Shipping\TerminalMethod::check_all( true );
+$check( 'a forced check, as after a new key, asks again', 'available' === get_option( $terminal_option )['contract']['EE']['status'] );
+$offline = static function () {
+	return new WP_Error( 'http_request_failed', 'Logillo unreachable (smoke test)' );
+};
+add_filter( 'pre_http_request', $offline );
+Logillo\Shipping\TerminalMethod::check_all( true );
+remove_filter( 'pre_http_request', $offline );
+$kept = get_option( $terminal_option )['contract']['EE'];
+$check( 'a check that cannot reach Logillo keeps the last answer', 'available' === $kept['status'] && $kept['failed'], wp_json_encode( $kept ) );
 $terminal = new Logillo\Shipping\TerminalMethod( $terminal_id );
 $terminal->calculate_shipping( $package );
 $t_rates = array_values( $terminal->rates );
@@ -348,5 +393,13 @@ if ( false === $previous ) {
 	delete_option( Settings::OPTION );
 } else {
 	update_option( Settings::OPTION, $previous );
+}
+// The mock's terminal lists go; the site reads its own again.
+delete_transient( Logillo\Shipping\Terminals::INDEX_CACHE );
+delete_transient( Logillo\Shipping\Terminals::LIST_CACHE . md5( 'EE/example-lockers-0123456789ab.json' ) );
+if ( false === $kept_index ) {
+	delete_option( Logillo\Shipping\Terminals::INDEX_KEPT );
+} else {
+	update_option( Logillo\Shipping\Terminals::INDEX_KEPT, $kept_index, false );
 }
 WP_CLI::log( $failures ? "{$failures} failed" : 'all passed' );

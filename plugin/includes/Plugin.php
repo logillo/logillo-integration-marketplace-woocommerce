@@ -21,21 +21,34 @@ final class Plugin {
 		);
 		add_filter( 'woocommerce_cart_shipping_packages', array( Quoter::class, 'mark_pending_packages' ) );
 
-		add_action( 'wp_ajax_logillo_test_connection', array( ShippingMethod::class, 'ajax_test_connection' ) );
+		SettingsPage::register();
 		TerminalCheckout::register();
 		OrderAdmin::register();
 		Tracking::register();
 		Updater::register();
+
+		// Each parcel terminal option checks the shop's contract (ContractCheck).
+		add_action( TerminalMethod::CHECK_HOOK, array( TerminalMethod::class, 'check_all' ) );
+		// Activation schedules the job; an update installs without activating.
+		add_action( 'init', array( self::class, 'schedule' ) );
+	}
+
+	public static function schedule() {
+		if ( ! wp_next_scheduled( TerminalMethod::CHECK_HOOK ) ) {
+			wp_schedule_event( time() + 60, 'hourly', TerminalMethod::CHECK_HOOK );
+		}
 	}
 
 	public static function activate() {
 		if ( ! wp_next_scheduled( self::CRON_HOOK ) ) {
 			wp_schedule_event( time() + 300, 'hourly', self::CRON_HOOK );
 		}
+		self::schedule();
 	}
 
 	public static function deactivate() {
 		wp_clear_scheduled_hook( self::CRON_HOOK );
+		wp_unschedule_hook( TerminalMethod::CHECK_HOOK );
 	}
 
 	/**

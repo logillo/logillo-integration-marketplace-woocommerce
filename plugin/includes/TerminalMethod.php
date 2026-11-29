@@ -16,7 +16,7 @@ class TerminalMethod extends \WC_Shipping_Method {
 		$this->id                 = self::ID;
 		$this->instance_id        = absint( $instance_id );
 		$this->method_title       = __( 'Logillo parcel terminal', 'logillo-shipping' );
-		$this->method_description = __( "Delivery to a parcel terminal of one network, at a price you fix. The customer picks the terminal at checkout. Add one for each network you offer; the connection and collection address are under Logillo courier's settings.", 'logillo-shipping' );
+		$this->method_description = __( 'Delivery to a parcel terminal of one network, at a price you fix. The customer picks the terminal at checkout. Add one for each network you offer; the connection and collection address are under Shipping → Logillo.', 'logillo-shipping' );
 		$this->supports           = array( 'shipping-zones', 'instance-settings', 'instance-settings-modal' );
 		$this->init();
 	}
@@ -90,8 +90,9 @@ class TerminalMethod extends \WC_Shipping_Method {
 	/** Saves the settings, then checks that Logillo delivers to the network for the shop. */
 	public function process_admin_options() {
 		$saved = parent::process_admin_options();
-		$this->instance_settings['contract'] = $this->check_contract();
+		$this->instance_settings['contract'] = array();
 		update_option( $this->get_instance_option_key(), $this->instance_settings, 'yes' );
+		$this->check_contract( true );
 		return $saved;
 	}
 
@@ -101,6 +102,14 @@ class TerminalMethod extends \WC_Shipping_Method {
 		$cost     = trim( (string) $this->get_option( 'cost', '' ) );
 		$country  = isset( $package['destination']['country'] ) ? strtoupper( (string) $package['destination']['country'] ) : '';
 		if ( '' === $settings['party_id'] || '' === $key || '' === $cost || '' === $country ) {
+			return;
+		}
+		// Offered only where the shop's contract delivers to the network.
+		$records = $this->contract_records();
+		if ( ! ContractCheck::offered( isset( $records[ $country ] ) ? $records[ $country ] : null ) ) {
+			if ( ! isset( $records[ $country ] ) && ! wp_next_scheduled( self::CHECK_HOOK, array( false ) ) ) {
+				wp_schedule_single_event( time(), self::CHECK_HOOK, array( false ) );
+			}
 			return;
 		}
 		// Offered only where the network has a terminal that takes the parcels.
@@ -124,56 +133,101 @@ class TerminalMethod extends \WC_Shipping_Method {
 		);
 	}
 
+	/** The hourly job, and the one run when the connection changes ($force). */
+	const CHECK_HOOK = 'logillo_shipping_check_networks';
+
+	/**
+	 * Checks every parcel terminal option of every zone whose check is due
+	 * (ContractCheck::due), or all of them when $force.
+	 */
+	public static function check_all( $force = false ) {
+		if ( ! class_exists( 'WC_Shipping_Zones' ) ) {
+			return;
+		}
+		$zones   = \WC_Shipping_Zones::get_zones();
+		$zones[] = array( 'shipping_methods' => ( new \WC_Shipping_Zone( 0 ) )->get_shipping_methods() );
+		foreach ( $zones as $zone ) {
+			foreach ( $zone['shipping_methods'] as $method ) {
+				if ( $method instanceof self && 'yes' === $method->enabled ) {
+					$method->check_contract( (bool) $force );
+				}
+			}
+		}
+	}
+
 	/**
 	 * Prices one parcel of the shop's default box to a terminal of the
-	 * network: available when Logillo has a service delivering there for the
-	 * shop's company.
+	 * network in each country of the zone whose check is due, and keeps what
+	 * Logillo answered (ContractCheck).
 	 */
-	private function check_contract() {
+	private function check_contract( $force ) {
 		$settings = Settings::get();
 		$key      = (string) $this->get_option( 'network', '' );
 		if ( '' === $key || '' === $settings['party_id'] ) {
-			return array();
+			return;
 		}
 		$countries = $this->zone_countries();
 		if ( ! $countries ) {
 			$network   = Terminals::all_networks();
 			$countries = isset( $network[ $key ] ) ? array_keys( $network[ $key ]['countries'] ) : array();
 		}
+		$records = $this->contract_records();
+		$changed = false;
+		$flipped = false;
 		foreach ( $countries as $country ) {
+			$record = isset( $records[ $country ] ) ? $records[ $country ] : null;
 			$points = Terminals::points( $country, $key );
-			if ( ! $points ) {
+			if ( ! $points || ! ContractCheck::due( $record, time(), $force ) ) {
 				continue;
 			}
 			$point   = $points[0];
 			$request = Quoter::request_for_default_parcel( $settings, (string) $point['placeId'] );
 			if ( ! $request ) {
-				return array();
+				continue;
 			}
-			$check = TerminalCheck::run( $request, (string) $point['id'], get_woocommerce_currency(), max( 3, (int) $settings['quote_timeout'] ) );
-			return array(
-				'status'  => $check['status'],
-				'country' => $country,
-				'at'      => time(),
-			);
+			$check               = TerminalCheck::run( $request, (string) $point['id'], get_woocommerce_currency(), max( 3, (int) $settings['quote_timeout'] ), false );
+			$records[ $country ] = ContractCheck::after( $record, $check, time() );
+			$changed             = true;
+			$flipped             = $flipped || ContractCheck::offered( $record ) !== ContractCheck::offered( $records[ $country ] );
 		}
-		return array();
+		if ( $changed ) {
+			$this->instance_settings['contract'] = $records;
+			update_option( $this->get_instance_option_key(), $this->instance_settings, 'yes' );
+		}
+		if ( $flipped && class_exists( 'WC_Cache_Helper' ) ) {
+			// Carts priced before price again, with or without the option.
+			\WC_Cache_Helper::get_transient_version( 'shipping', true );
+		}
+	}
+
+	/** The checks this option keeps, by country (instance settings, never the shared ones). */
+	private function contract_records() {
+		if ( empty( $this->instance_settings ) ) {
+			$this->init_instance_settings();
+		}
+		return ContractCheck::records( isset( $this->instance_settings['contract'] ) ? $this->instance_settings['contract'] : array() );
 	}
 
 	private function check_description( array $saved ) {
-		$check = isset( $saved['contract'] ) && is_array( $saved['contract'] ) ? $saved['contract'] : array();
-		if ( empty( $check['status'] ) ) {
-			return __( 'Saving checks that your Logillo contract delivers to this network.', 'logillo-shipping' );
+		$records = ContractCheck::records( isset( $saved['contract'] ) ? $saved['contract'] : array() );
+		if ( ! $records ) {
+			return __( 'Saving checks that your Logillo contract delivers to this network. It is offered at checkout only where it does.', 'logillo-shipping' );
 		}
-		if ( TerminalCheck::AVAILABLE === $check['status'] ) {
-			/* translators: %s: a country code */
-			return sprintf( __( 'Available on your Logillo contract (checked in %s).', 'logillo-shipping' ), $check['country'] );
+		$lines = array();
+		foreach ( $records as $country => $record ) {
+			$when = empty( $record['at'] ) ? '' : wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), (int) $record['at'] );
+			if ( ContractCheck::offered( $record ) ) {
+				/* translators: 1: a country code, 2: when Logillo answered */
+				$lines[] = sprintf( __( '%1$s: offered — your Logillo contract delivers to this network (checked %2$s).', 'logillo-shipping' ), $country, $when );
+			} elseif ( TerminalCheck::UNAVAILABLE === $record['status'] ) {
+				/* translators: 1: a country code, 2: when Logillo answered */
+				$lines[] = sprintf( __( '%1$s: not offered — your Logillo contract has no service delivering to this network (checked %2$s). Ask Logillo to add it.', 'logillo-shipping' ), $country, $when );
+			} else {
+				/* translators: %s: a country code */
+				$lines[] = sprintf( __( '%s: not offered yet — Logillo has not answered; the check runs again within the hour.', 'logillo-shipping' ), $country );
+			}
 		}
-		if ( TerminalCheck::PENDING === $check['status'] ) {
-			return __( 'Logillo did not answer in time; save again to check.', 'logillo-shipping' );
-		}
-		/* translators: %s: a country code */
-		return sprintf( __( 'Your Logillo contract has no service delivering to this network (checked in %s). Ask Logillo before offering it.', 'logillo-shipping' ), $check['country'] );
+		return implode( '<br>', array_map( 'esc_html', $lines ) ) . '<br>' . esc_html__( 'Logillo checks again daily, so a change to your contract shows here by itself.', 'logillo-shipping' );
 	}
 
 	/** The countries the method's zone covers; none for a zone of the rest of the world. */

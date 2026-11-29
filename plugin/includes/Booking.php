@@ -66,7 +66,7 @@ final class Booking {
 		}
 		$settings = Settings::get();
 		if ( '' === $settings['party_id'] ) {
-			throw new \RuntimeException( __( 'Connect Logillo first: WooCommerce → Settings → Shipping → Logillo courier.', 'logillo-shipping' ) );
+			throw new \RuntimeException( __( 'Connect Logillo first: WooCommerce → Settings → Shipping → Logillo.', 'logillo-shipping' ) );
 		}
 
 		$quote = self::quote_to_book( $order, $settings );

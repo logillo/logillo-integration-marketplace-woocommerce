@@ -8,4 +8,5 @@ defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
 
 delete_option( 'woocommerce_logillo_settings' );
 wp_clear_scheduled_hook( 'logillo_shipping_sync_statuses' );
+wp_unschedule_hook( 'logillo_shipping_check_networks' );
 delete_transient( 'logillo_shipping_update' );

@@ -7,10 +7,11 @@
 define( 'ABSPATH', __DIR__ . '/' );
 
 $includes = dirname( __DIR__ ) . '/plugin/includes/';
-foreach ( array( 'Units', 'Parcels', 'Schedule', 'RateBook', 'PointLimits', 'Release' ) as $class ) {
+foreach ( array( 'Units', 'Parcels', 'Schedule', 'RateBook', 'PointLimits', 'Release', 'TerminalCheck', 'ContractCheck' ) as $class ) {
 	require $includes . $class . '.php';
 }
 
+use Logillo\Shipping\ContractCheck;
 use Logillo\Shipping\Parcels;
 use Logillo\Shipping\PointLimits;
 use Logillo\Shipping\RateBook;
@@ -156,6 +157,27 @@ check( 'an update file without a package offers nothing', Release::offer( array(
 check( 'an update file with a version not x.y.z offers nothing', Release::offer( array( 'version' => 'latest', 'package' => 'https://example.com/a.zip' ), 'logillo-shipping' ), null );
 check( 'a file that is no update file offers nothing', Release::offer( null, 'logillo-shipping' ), null );
 check( 'changelog lines are escaped', Release::changelog_html( array( 'changelog' => array( '1.0.0' => array( 'a <b> & "c"' ) ) ) ), '<h4>1.0.0</h4><ul><li>a &lt;b&gt; &amp; &quot;c&quot;</li></ul>' );
+
+// The contract check of a parcel terminal option, per country.
+$now         = 1800000000;
+$available   = array( 'status' => 'available', 'at' => $now - 100, 'tried' => $now - 100, 'failed' => false );
+$unavailable = array( 'status' => 'unavailable', 'at' => $now - 100, 'tried' => $now - 100, 'failed' => false );
+check( 'offered only where Logillo answered that it delivers', array( ContractCheck::offered( $available ), ContractCheck::offered( $unavailable ), ContractCheck::offered( null ), ContractCheck::offered( array( 'status' => 'pending' ) ) ), array( true, false, false, false ) );
+check( 'never checked: due now', ContractCheck::due( null, $now ), true );
+check( 'an answer holds for a day', array( ContractCheck::due( $available, $now ), ContractCheck::due( $available, $now + 86400 - 101 ), ContractCheck::due( $unavailable, $now + 86400 ) ), array( false, false, true ) );
+check( 'saving checks again at once', ContractCheck::due( $available, $now, true ), true );
+$failed = ContractCheck::after( $available, array( 'status' => 'unavailable', 'error' => true ), $now );
+check( 'a try that cannot reach Logillo keeps the last answer', array( $failed['status'], $failed['at'], $failed['failed'] ), array( 'available', $now - 100, true ) );
+check( 'and is tried again within the hour', array( ContractCheck::due( $failed, $now + 3599 ), ContractCheck::due( $failed, $now + 3600 ) ), array( false, true ) );
+$waiting = ContractCheck::after( null, array( 'status' => 'pending' ), $now );
+check( 'no answer yet: not offered, tried again within the hour', array( ContractCheck::offered( $waiting ), ContractCheck::due( $waiting, $now + 3600 ) ), array( false, true ) );
+check( 'an answer replaces the record', ContractCheck::after( $available, array( 'status' => 'unavailable' ), $now ), array( 'status' => 'unavailable', 'at' => $now, 'tried' => $now, 'failed' => false ) );
+check(
+	'a 0.2.0 check becomes its country\'s record',
+	ContractCheck::records( array( 'status' => 'available', 'country' => 'ee', 'at' => 5 ) ),
+	array( 'EE' => array( 'status' => 'available', 'at' => 5, 'tried' => 5, 'failed' => false ) )
+);
+check( 'nothing saved: no records', ContractCheck::records( null ), array() );
 
 fwrite( STDOUT, sprintf( "%d checks, %d failed\n", $checks, $failures ) );
 exit( $failures ? 1 : 0 );
