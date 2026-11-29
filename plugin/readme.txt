@@ -30,6 +30,7 @@ Prices are Logillo's, without VAT; WooCommerce adds tax as your shipping tax set
 2. In WooCommerce → Settings → Shipping → Logillo, choose your region and paste the API key; "Test connection" checks them. Check the collection address and contact phone, and save.
 3. In WooCommerce → Settings → Shipping, add "Logillo courier" and one "Logillo parcel terminal" per network to your shipping zones, and set their names and prices.
 4. Give your products weights and sizes: carriers price on them.
+5. Optionally, in Plugins, choose "Enable auto-updates" for Logillo Shipping: new versions then install on their own.
 
 == Frequently Asked Questions ==
 
@@ -41,12 +42,17 @@ Checkout waits up to 20 seconds (you can change it). A price search still runnin
 
 A quote holds for 24 hours and for the collection date it was given. When it no longer does, booking prices the order again for the next collection date, with the same service where possible, and notes the new price on the order.
 
+= How do I get new versions? =
+
+WordPress shows "Update available" on the Plugins screen when Logillo releases a new version; update from there, or turn on auto-updates for the plugin.
+
 == Changelog ==
 
 = 0.2.0 =
 * Parcel terminals: one shipping method per network at your own price; the customer picks the terminal at checkout, and the order books to it.
 * Courier at a price you fix, beside Logillo's live price.
 * Region and API key replace the API address; "Test connection" checks them before saving.
+* Updates: WordPress offers each new version from Logillo's releases, and installs it on its own where auto-updates are on.
 
 = 0.1.0 =
 * First release: live prices at checkout, booking, labels, tracking.

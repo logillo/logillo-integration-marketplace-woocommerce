@@ -54,6 +54,24 @@ if ( 'GET' === $method && '/lists/v1/EE/example-lockers-0123456789ab.json' === $
 	answer( 200, array( 'country' => 'EE', 'key' => 'example-lockers', 'network' => 'Example Lockers', 'points' => $terminals ) );
 }
 
+// The newest release's update file, as a GitHub release carries it: a
+// version above any real one, with a package nothing serves.
+if ( 'GET' === $method && '/update.json' === $path ) {
+	answer(
+		200,
+		array(
+			'name'         => 'Logillo Shipping for WooCommerce',
+			'version'      => '9.9.9',
+			'package'      => 'http://localhost:9099/releases/download/v9.9.9/logillo-shipping.zip',
+			'url'          => 'https://logillo.com/woocommerce',
+			'requires'     => '6.2',
+			'requires_php' => '7.4',
+			'tested'       => '7.0',
+			'changelog'    => array( '9.9.9' => array( 'Example change <one>.' ) ),
+		)
+	);
+}
+
 if ( 'Bearer test-key' !== $auth ) {
 	answer( 401, array( 'error' => array( 'kind' => 'unauthorized', 'code' => 'UNAUTHORIZED', 'message' => 'The API key is not valid.' ) ) );
 }

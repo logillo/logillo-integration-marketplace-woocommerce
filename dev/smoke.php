@@ -28,6 +28,7 @@ $shown_regions = Logillo\Shipping\Regions::options();
 // The plugin's addresses point at the mock, as a test site's wp-config.php does.
 define( 'LOGILLO_SHIPPING_API_BASE', $mock . '/api/v1' );
 define( 'LOGILLO_SHIPPING_LISTS_BASE', $mock . '/lists/v1/' );
+define( 'LOGILLO_SHIPPING_UPDATE_URL', $mock . '/update.json' );
 wp_remote_request( $mock . '/__requests', array( 'method' => 'DELETE' ) );
 delete_transient( Logillo\Shipping\Terminals::INDEX_CACHE );
 
@@ -50,8 +51,11 @@ update_option(
 ShippingMethod::connect();
 $settings = Settings::get();
 $check( 'the key connects and names its company', 'Example Shop OÜ' === $settings['party_name'], $settings['party_name'] );
-$check( 'shops see only the real regions; Development needs the test-site switch', array( 'eu-north' ) === array_keys( $shown_regions ), implode( ', ', array_keys( $shown_regions ) ) );
-$check( 'a region not listed falls back to the default, and the addresses come with it', 'eu-north' === $settings['region'] && $mock . '/api/v1' === $settings['api_base'] && $mock . '/lists/v1/' === $settings['lists_base'] );
+// Development is listed only where wp-config.php sets the test-site switch;
+// elsewhere a saved "dev" falls back to the default region.
+$dev_site = defined( 'LOGILLO_SHIPPING_DEV' ) && LOGILLO_SHIPPING_DEV;
+$check( 'shops see only the real regions; Development needs the test-site switch', ( $dev_site ? array( 'eu-north', 'dev' ) : array( 'eu-north' ) ) === array_keys( $shown_regions ), implode( ', ', array_keys( $shown_regions ) ) );
+$check( 'a region not listed falls back to the default, and the addresses come with it', ( $dev_site ? 'dev' : 'eu-north' ) === $settings['region'] && $mock . '/api/v1' === $settings['api_base'] && $mock . '/lists/v1/' === $settings['lists_base'], $settings['region'] );
 
 $product = new WC_Product_Simple();
 $product->set_name( 'Logillo smoke test mug' );
@@ -312,6 +316,23 @@ $fixed_booked = array_values(
 	)
 );
 $check( 'a fixed-price courier order books the speed the shop chose', isset( $fixed_booked[0] ) && 'e3' === substr( $fixed_booked[0]['body']['shipmentQuoteId'], -2 ), isset( $fixed_booked[0] ) ? $fixed_booked[0]['body']['shipmentQuoteId'] : 'none' );
+
+// ---- Updates --------------------------------------------------------------
+// WordPress's own update check offers the newest release; nothing installs.
+require_once ABSPATH . 'wp-admin/includes/plugin.php';
+require_once ABSPATH . 'wp-admin/includes/plugin-install.php';
+$plugin_file = plugin_basename( LOGILLO_SHIPPING_FILE );
+delete_transient( Logillo\Shipping\Updater::CACHE );
+delete_site_transient( 'update_plugins' );
+wp_update_plugins();
+$updates = get_site_transient( 'update_plugins' );
+$offered = isset( $updates->response[ $plugin_file ] ) ? $updates->response[ $plugin_file ] : null;
+$check( 'WordPress lists the newer release as an update, with its package', $offered && '9.9.9' === $offered->new_version && false !== strpos( $offered->package, '/v9.9.9/logillo-shipping.zip' ), $offered ? $offered->new_version . ' ' . $offered->package : 'no update listed' );
+$check( 'the update is the plugin by its Update URI, not one of the same name elsewhere', $offered && 'https://github.com/logillo/logillo-integration-marketplace-woocommerce' === $offered->id, $offered ? $offered->id : '' );
+$details = plugins_api( 'plugin_information', array( 'slug' => 'logillo-shipping' ) );
+$check( 'View details shows the release and its changelog, escaped', ! is_wp_error( $details ) && '9.9.9' === $details->version && false !== strpos( $details->sections['changelog'], 'Example change &lt;one&gt;.' ), is_wp_error( $details ) ? $details->get_error_message() : '' );
+delete_transient( Logillo\Shipping\Updater::CACHE );
+delete_site_transient( 'update_plugins' );
 
 // Leave the site as it was.
 foreach ( array( $to_terminal, $unreachable, $fixed ) as $made ) {

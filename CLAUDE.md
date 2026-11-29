@@ -30,6 +30,10 @@ in `README.md`.
   `key`. The checkout block sends the picks with the order (checkout extension
   data, namespace `logillo`); validation rewrites them onto the order's
   shipping lines, because a draft order from an earlier attempt keeps old ones.
+- Updates come from this repository's GitHub releases (`Update URI`,
+  `Updater.php`); `make release` publishes one to every shop — only on the
+  user's word. The version lives in the header, `LOGILLO_SHIPPING_VERSION`
+  and `readme.txt`'s `Stable tag`, with a changelog entry.
 - Never book on Logillo's API from a test: a booking is a real transport
   order. `dev/mock-api.php` stands in; `dev/smoke.php` drives it end to end.
 - Placeholder data only in examples and tests.

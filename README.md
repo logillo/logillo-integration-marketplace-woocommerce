@@ -59,6 +59,15 @@ order, labels, tracking — in `logillo-specs`:
 * **Tracking.** WP-Cron, hourly: up to 50 open bookings, the longest waiting
   first (`_logillo_tracking_due`). The customer's order page and emails
   carry the tracking link.
+* **Updates.** The header's `Update URI` names this repository, so WordPress
+  asks the plugin, not WordPress.org, for its updates (`Updater.php`, on
+  WordPress's `update_plugins_github.com` and `plugins_api` filters). The
+  plugin reads the newest release's `update.json`
+  (`releases/latest/download/update.json`, a plain file, not GitHub's
+  rate-limited API) at most every 6 hours, an hour after a failed read, and
+  offers its version; WordPress shows "Update available" and "View details"
+  (the changelog) and installs it — on its own where the shop turned
+  auto-updates on for the plugin. The plugin leaves that choice to the shop.
 * **Uninstall** removes the shop-wide settings and the hourly job; zone
   settings go with the zones' methods, and orders keep their booking.
 * **Requirements:** WordPress 6.2, PHP 7.4 and WooCommerce 8.0 or newer; both
@@ -88,6 +97,23 @@ make zip
 is the plugin header's `Version`; a release raises it together with
 `LOGILLO_SHIPPING_VERSION`, `readme.txt`'s `Stable tag` and its changelog.
 
+## Release
+
+```sh
+make release
+```
+
+Publishes GitHub release `v<version>` with two files: `logillo-shipping.zip`
+(the plugin, its folder `logillo-shipping/`) and `update.json` — the version,
+the zip of that exact release, the WordPress and PHP versions required and
+tested, and the changelog, all read from the plugin header and `readme.txt`
+(`dev/release.php`, `Release.php`). It refuses when the three versions
+differ, the changelog has no entry for the version, the work is not
+committed and pushed, or the version is released already. Every shop's
+WordPress offers the release from then on. A release is public and reaches
+every shop: run it only when the version is meant for them. The
+repository must be public, for WordPress to read the release without a key.
+
 ## Test
 
 ```sh
@@ -110,6 +136,7 @@ region, its `wp-config.php` sets:
 define( 'LOGILLO_SHIPPING_DEV', true );                                 // lists the Development region
 define( 'LOGILLO_SHIPPING_API_BASE', 'http://localhost:9099/api/v1' );  // the mock instead of the region's API
 define( 'LOGILLO_SHIPPING_LISTS_BASE', 'http://localhost:9099/lists/v1/' );
+define( 'LOGILLO_SHIPPING_UPDATE_URL', 'http://localhost:9099/update.json' ); // the mock's release 9.9.9
 ```
 
 The script prices a cart, books orders to addresses and to parcel terminals,

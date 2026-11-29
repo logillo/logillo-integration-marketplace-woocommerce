@@ -25,6 +25,7 @@ final class Plugin {
 		TerminalCheckout::register();
 		OrderAdmin::register();
 		Tracking::register();
+		Updater::register();
 	}
 
 	public static function activate() {
