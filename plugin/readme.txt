@@ -4,7 +4,7 @@ Tags: shipping, shipping rates, labels, tracking, courier
 Requires at least: 6.2
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 0.3.0
+Stable tag: 0.3.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -28,7 +28,7 @@ Prices are Logillo's, without VAT; WooCommerce adds tax as your shipping tax set
 
 1. Upload the plugin in Plugins → Add New → Upload Plugin, and activate it.
 2. In WooCommerce → Settings → Shipping → Logillo, choose your region and paste the API key; "Test connection" checks them. Check the collection address and contact phone, and save.
-3. In WooCommerce → Settings → Shipping, add "Logillo courier" to your shipping zones. Saving the key syncs the parcel terminal networks: each network your contract delivers to gets a "Logillo parcel terminal" option in your zones, at the default parcel terminal price and switched off. Set its name and price, and switch it on. "Sync networks" under Shipping → Logillo syncs again, for example after you add a zone or Logillo adds a network to your contract.
+3. Saving the key sets up your shipping zones: each zone without one gets a "Logillo courier" option, named "Courier", at Logillo's live price; and each parcel terminal network your contract delivers to gets a "Logillo parcel terminal" option, at the default parcel terminal price. All are added switched off: in WooCommerce → Settings → Shipping, set their names, markup and prices, and switch them on. "Sync networks" under Shipping → Logillo does it again, for example after you add a zone or Logillo adds a network to your contract.
 4. Give your products weights and sizes: carriers price on them.
 5. Optionally, in Plugins, choose "Enable auto-updates" for Logillo Shipping: new versions then install on their own.
 
@@ -47,6 +47,9 @@ A quote holds for 24 hours and for the collection date it was given. When it no 
 WordPress shows "Update available" on the Plugins screen when Logillo releases a new version; update from there, or turn on auto-updates for the plugin.
 
 == Changelog ==
+
+= 0.3.1 =
+* The sync also adds a courier option, "Courier" at Logillo's live price and switched off, to each shipping zone that has none.
 
 = 0.3.0 =
 * "Sync networks" (Shipping → Logillo) adds a parcel terminal option to your zones for each network your Logillo contract delivers to, at a default price you set, switched off. It shows what it added, what was there already and what your contract does not deliver. It runs by itself once, after a new API key is saved, and never changes, switches or removes an option.

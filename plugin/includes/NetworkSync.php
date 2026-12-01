@@ -4,12 +4,13 @@ namespace Logillo\Shipping;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Syncs the shop's parcel terminal options with its Logillo contract: for
- * every shipping zone and network with terminals in the zone's countries, a
- * network the contract delivers to and the zone has no option for gets one —
- * named after the network, at the default parcel terminal price, switched
- * off for the shop to review. It never changes, switches or removes an
- * option. Runs once after a key connects to another company, and when the
+ * Sets the shop's shipping options up from its Logillo contract: every
+ * shipping zone naming countries without a courier option gets one —
+ * "Courier", at Logillo's live price — and for every network with terminals
+ * in the zone's countries, a network the contract delivers to and the zone
+ * has no option for gets one — named after the network, at the default
+ * parcel terminal price. Each is added switched off for the shop to review.
+ * It never changes, switches or removes an option. Runs once after a key connects to another company, and when the
  * shop presses "Sync networks" (Shipping → Logillo).
  *
  * The admin page drives it one check per request (step), so no request
@@ -56,6 +57,7 @@ final class NetworkSync {
 				'name'      => (string) $zone['zone_name'],
 				'countries' => $countries,
 				'keys'      => self::zone_keys( (int) $zone['id'] ),
+				'courier'   => self::zone_has_courier( (int) $zone['id'] ),
 			);
 		}
 		update_option(
@@ -82,11 +84,14 @@ final class NetworkSync {
 			$state['status']   = 'done';
 			$state['finished'] = time();
 		} else {
-			$task  = $state['tasks'][ $index ];
-			$found = TerminalMethod::check_network( $task['countries'][ $task['next'] ], $task['key'] );
-			$task  = SyncPlan::advance( $task, $found );
-			if ( 'deliver' === $task['outcome'] ) {
-				$task = self::create( $task );
+			$task = $state['tasks'][ $index ];
+			if ( 'courier' === $task['kind'] ) {
+				$task = self::create_courier( $task );
+			} else {
+				$task = SyncPlan::advance( $task, TerminalMethod::check_network( $task['countries'][ $task['next'] ], $task['key'] ) );
+				if ( 'deliver' === $task['outcome'] ) {
+					$task = self::create( $task );
+				}
 			}
 			$state['tasks'][ $index ] = $task;
 			if ( null === SyncPlan::next( $state['tasks'] ) ) {
@@ -125,14 +130,58 @@ final class NetworkSync {
 			'yes'
 		);
 		TerminalMethod::keep_checks( $option, $task['seen'] );
-		// Switched off, as the zone screen's switch does: the shop reviews it first.
-		global $wpdb;
-		$wpdb->update( "{$wpdb->prefix}woocommerce_shipping_zone_methods", array( 'is_enabled' => 0 ), array( 'instance_id' => $instance_id ) );
-		do_action( 'woocommerce_shipping_zone_method_status_toggled', $instance_id, TerminalMethod::ID, $task['zone_id'], 0 );
-		\WC_Cache_Helper::get_transient_version( 'shipping', true );
+		self::switch_off( $instance_id, TerminalMethod::ID, $task['zone_id'] );
 		$task['outcome']     = 'created';
 		$task['instance_id'] = $instance_id;
 		return $task;
+	}
+
+	/**
+	 * Adds the zone's courier option, switched off, unless the zone has one
+	 * by now: "Courier", with the option's own defaults — Logillo's live
+	 * price, the cheapest of each speed, no markup and no fallback price.
+	 */
+	private static function create_courier( array $task ) {
+		if ( self::zone_has_courier( $task['zone_id'] ) ) {
+			$task['outcome'] = 'exists';
+			return $task;
+		}
+		$zone        = new \WC_Shipping_Zone( $task['zone_id'] );
+		$instance_id = (int) $zone->add_shipping_method( Plugin::METHOD_ID );
+		if ( ! $instance_id ) {
+			$task['outcome'] = SyncPlan::NO_ANSWER;
+			return $task;
+		}
+		$settings = array();
+		foreach ( ( new ShippingMethod() )->get_instance_form_fields() as $key => $field ) {
+			if ( isset( $field['default'] ) ) {
+				$settings[ $key ] = $field['default'];
+			}
+		}
+		$settings['title'] = __( 'Courier', 'logillo-shipping' );
+		update_option( 'woocommerce_' . Plugin::METHOD_ID . '_' . $instance_id . '_settings', $settings, 'yes' );
+		self::switch_off( $instance_id, Plugin::METHOD_ID, $task['zone_id'] );
+		$task['outcome']     = 'created';
+		$task['instance_id'] = $instance_id;
+		return $task;
+	}
+
+	/** Switches an option off, as the zone screen's switch does: the shop reviews it first. */
+	private static function switch_off( $instance_id, $method_id, $zone_id ) {
+		global $wpdb;
+		$wpdb->update( "{$wpdb->prefix}woocommerce_shipping_zone_methods", array( 'is_enabled' => 0 ), array( 'instance_id' => $instance_id ) );
+		do_action( 'woocommerce_shipping_zone_method_status_toggled', $instance_id, $method_id, $zone_id, 0 );
+		\WC_Cache_Helper::get_transient_version( 'shipping', true );
+	}
+
+	/** Whether a zone has a courier option, switched on or off. */
+	private static function zone_has_courier( $zone_id ) {
+		foreach ( ( new \WC_Shipping_Zone( $zone_id ) )->get_shipping_methods( false ) as $method ) {
+			if ( $method instanceof ShippingMethod ) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/** The networks a zone has a parcel terminal option for, switched on or off. */
@@ -154,8 +203,11 @@ final class NetworkSync {
 		$index           = SyncPlan::next( $tasks );
 		if ( 'running' === ( $state['status'] ?? '' ) && null !== $index ) {
 			$task = $tasks[ $index ];
-			/* translators: 1: a network, 2: a country code, 3: a shipping zone, 4: networks done, 5: all networks */
-			$text = sprintf( __( 'Checking %1$s in %2$s for %3$s — %4$d of %5$d…', 'logillo-shipping' ), $task['network'], $task['countries'][ $task['next'] ], $task['zone'], $n + 1, $all );
+			$text = 'courier' === $task['kind']
+				/* translators: 1: a shipping zone, 2: tasks done, 3: all tasks */
+				? sprintf( __( 'Adding a courier option to %1$s — %2$d of %3$d…', 'logillo-shipping' ), $task['zone'], $n + 1, $all )
+				/* translators: 1: a network, 2: a country code, 3: a shipping zone, 4: tasks done, 5: all tasks */
+				: sprintf( __( 'Checking %1$s in %2$s for %3$s — %4$d of %5$d…', 'logillo-shipping' ), $task['network'], $task['countries'][ $task['next'] ], $task['zone'], $n + 1, $all );
 		}
 		return array(
 			'running' => 'running' === ( $state['status'] ?? '' ),
@@ -210,7 +262,7 @@ final class NetworkSync {
 			<th scope="row" class="titledesc"><?php echo esc_html( $field['title'] ); ?></th>
 			<td class="forminp">
 				<button type="button" class="button" id="logillo-sync"><?php esc_html_e( 'Sync networks', 'logillo-shipping' ); ?></button>
-				<p class="description"><?php esc_html_e( 'Adds a parcel terminal option to your zones for each network your Logillo contract delivers to, at the default price and switched off. Options you have are never changed.', 'logillo-shipping' ); ?></p>
+				<p class="description"><?php esc_html_e( 'Adds a courier option to each zone without one, and a parcel terminal option for each network your Logillo contract delivers to, at the default price — switched off, for you to review. Options you have are never changed.', 'logillo-shipping' ); ?></p>
 				<p id="logillo-sync-status"><strong>
 				<?php
 				if ( $payload['running'] ) {
@@ -225,19 +277,19 @@ final class NetworkSync {
 				</strong></p>
 				<?php if ( ! $payload['running'] && ! empty( $state['finished'] ) ) : ?>
 					<?php if ( ! $tasks ) : ?>
-						<p><?php esc_html_e( 'No parcel terminal network has terminals in the countries of your shipping zones.', 'logillo-shipping' ); ?></p>
+						<p><?php esc_html_e( 'None of your shipping zones names a country.', 'logillo-shipping' ); ?></p>
 					<?php else : ?>
 						<table class="widefat striped" style="max-width:900px">
 							<thead><tr>
 								<th><?php esc_html_e( 'Zone', 'logillo-shipping' ); ?></th>
-								<th><?php esc_html_e( 'Network', 'logillo-shipping' ); ?></th>
+								<th><?php esc_html_e( 'Option', 'logillo-shipping' ); ?></th>
 								<th><?php esc_html_e( 'Result', 'logillo-shipping' ); ?></th>
 							</tr></thead>
 							<tbody>
 							<?php foreach ( $tasks as $task ) : ?>
 								<tr>
 									<td><a href="<?php echo esc_url( admin_url( 'admin.php?page=wc-settings&tab=shipping&zone_id=' . (int) $task['zone_id'] ) ); ?>"><?php echo esc_html( $task['zone'] ); ?></a></td>
-									<td><?php echo esc_html( $task['network'] . ' (' . implode( ', ', $task['countries'] ) . ')' ); ?></td>
+									<td><?php echo esc_html( ( 'courier' === $task['kind'] ? __( 'Courier', 'logillo-shipping' ) : $task['network'] ) . ' (' . implode( ', ', $task['countries'] ) . ')' ); ?></td>
 									<td><?php echo wp_kses_post( self::result( $task ) ); ?></td>
 								</tr>
 							<?php endforeach; ?>
@@ -286,6 +338,14 @@ final class NetworkSync {
 
 	/** What a zone and network came to, for the results table. */
 	private static function result( array $task ) {
+		if ( 'courier' === $task['kind'] ) {
+			if ( 'created' === $task['outcome'] ) {
+				return __( '<strong>Added</strong> “Courier”, switched off — set your markup and switch it on in the zone.', 'logillo-shipping' );
+			}
+			return 'exists' === $task['outcome']
+				? esc_html__( 'The zone has a courier option already.', 'logillo-shipping' )
+				: esc_html__( 'Could not be added. Sync again.', 'logillo-shipping' );
+		}
 		switch ( $task['outcome'] ) {
 			case 'created':
 				/* translators: %s: the option's name */

@@ -4,12 +4,17 @@ namespace Logillo\Shipping;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * The plan of a network sync (NetworkSync): one task per shipping zone and
- * parcel terminal network with terminals in the zone's countries, and how a
- * task ends. Free of WordPress.
+ * The plan of a network sync (NetworkSync): per shipping zone naming
+ * countries, a courier task, then one task per parcel terminal network with
+ * terminals in the zone's countries, and how a task ends. Free of WordPress.
  *
- * A task: zone_id, zone (its name), key and network (the network's key and
- * name), countries (the zone's countries the network has terminals in), next
+ * A courier task (kind courier) is never checked: a zone without a courier
+ * option gets one, which prices live and so offers only what Logillo
+ * returns for the customer's address.
+ *
+ * A task: kind (courier or terminal), zone_id, zone (its name), key and
+ * network (the network's key and name; none for the courier), countries (the
+ * zone's countries; for a network, those it has terminals in), next
  * (the country checked next), seen (country => what its check found), outcome
  * and instance_id (the option created). Outcomes: exists (the zone has an
  * option for the network already), deliver (the contract delivers: an option
@@ -24,11 +29,27 @@ final class SyncPlan {
 
 	/**
 	 * The tasks. $zones: each { id, name, countries, keys (the networks the
-	 * zone has an option for) }; $networks: country => { key => name }.
+	 * zone has an option for), courier (whether it has a courier option) };
+	 * $networks: country => { key => name }.
 	 */
 	public static function tasks( array $zones, array $networks ) {
 		$tasks = array();
 		foreach ( $zones as $zone ) {
+			if ( ! $zone['countries'] ) {
+				continue;
+			}
+			$tasks[] = array(
+				'kind'        => 'courier',
+				'zone_id'     => (int) $zone['id'],
+				'zone'        => (string) $zone['name'],
+				'key'         => '',
+				'network'     => '',
+				'countries'   => $zone['countries'],
+				'next'        => 0,
+				'seen'        => array(),
+				'outcome'     => ! empty( $zone['courier'] ) ? 'exists' : 'deliver',
+				'instance_id' => 0,
+			);
 			$by_key = array();
 			foreach ( $zone['countries'] as $country ) {
 				foreach ( isset( $networks[ $country ] ) ? $networks[ $country ] : array() as $key => $name ) {
@@ -41,6 +62,7 @@ final class SyncPlan {
 			foreach ( $by_key as $key => $network ) {
 				$exists  = in_array( (string) $key, array_map( 'strval', $zone['keys'] ), true );
 				$tasks[] = array(
+					'kind'        => 'terminal',
 					'zone_id'     => (int) $zone['id'],
 					'zone'        => (string) $zone['name'],
 					'key'         => (string) $key,
@@ -56,10 +78,13 @@ final class SyncPlan {
 		return $tasks;
 	}
 
-	/** The first task still to check, by its index; null when every task has ended. */
+	/**
+	 * The first task still to run — to check, or an option to make — by its
+	 * index; null when every task has ended.
+	 */
 	public static function next( array $tasks ) {
 		foreach ( $tasks as $index => $task ) {
-			if ( null === $task['outcome'] ) {
+			if ( null === $task['outcome'] || 'deliver' === $task['outcome'] ) {
 				return $index;
 			}
 		}

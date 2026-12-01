@@ -111,7 +111,7 @@ final class SettingsPage {
 				'id'    => 'logillo_networks',
 				'title' => __( 'Parcel terminal networks', 'logillo-shipping' ),
 				'type'  => 'title',
-				'desc'  => __( 'Each parcel terminal network you offer is a "Logillo parcel terminal" option in your shipping zones, at a price you fix. The sync adds them for you.', 'logillo-shipping' ),
+				'desc'  => __( 'Your shipping zones offer Logillo as a "Logillo courier" option, at Logillo\'s live price, and a "Logillo parcel terminal" option per network, at a price you fix. The sync adds them for you.', 'logillo-shipping' ),
 			),
 			$text( 'terminal_default_price', __( 'Default parcel terminal price', 'logillo-shipping' ), 'text', __( 'The price of an option the sync adds, until you change it there.', 'logillo-shipping' ), array( 'default' => '0' ) ),
 			array(

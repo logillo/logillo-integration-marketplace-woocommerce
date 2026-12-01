@@ -175,9 +175,9 @@ check( 'nothing saved: no records', ContractCheck::records( null ), array() );
 
 // The plan of a network sync.
 $zones    = array(
-	array( 'id' => 1, 'name' => 'Baltics', 'countries' => array( 'EE', 'LV' ), 'keys' => array( 'lockers-b' ) ),
-	array( 'id' => 2, 'name' => 'Finland', 'countries' => array( 'FI' ), 'keys' => array() ),
-	array( 'id' => 3, 'name' => 'Rest', 'countries' => array(), 'keys' => array() ),
+	array( 'id' => 1, 'name' => 'Baltics', 'countries' => array( 'EE', 'LV' ), 'keys' => array( 'lockers-b' ), 'courier' => false ),
+	array( 'id' => 2, 'name' => 'Finland', 'countries' => array( 'FI' ), 'keys' => array(), 'courier' => true ),
+	array( 'id' => 3, 'name' => 'Rest', 'countries' => array(), 'keys' => array(), 'courier' => false ),
 );
 $networks = array(
 	'EE' => array( 'lockers-a' => 'Lockers A', 'lockers-b' => 'Lockers B' ),
@@ -186,23 +186,26 @@ $networks = array(
 );
 $tasks = SyncPlan::tasks( $zones, $networks );
 check(
-	'one task per zone and network, with the zone countries it has terminals in',
+	'per zone naming countries: its courier, then each network with the zone countries it has terminals in',
 	array_map(
 		static function ( $t ) {
-			return $t['zone'] . ' ' . $t['key'] . ' ' . implode( '+', $t['countries'] ) . ' ' . var_export( $t['outcome'], true );
+			return $t['kind'] . ' ' . $t['zone'] . ' ' . $t['key'] . ' ' . implode( '+', $t['countries'] ) . ' ' . var_export( $t['outcome'], true );
 		},
 		$tasks
 	),
-	array( 'Baltics lockers-a EE+LV NULL', "Baltics lockers-b EE 'exists'" )
+	array( "courier Baltics  EE+LV 'deliver'", 'terminal Baltics lockers-a EE+LV NULL', "terminal Baltics lockers-b EE 'exists'", "courier Finland  FI 'exists'" )
 );
-check( 'a network the zone has an option for is not checked', SyncPlan::next( $tasks ), 0 );
-$task = SyncPlan::advance( $tasks[0], SyncPlan::UNAVAILABLE );
+check( 'a zone without a courier option gets one first, unchecked', SyncPlan::next( $tasks ), 0 );
+$tasks[0]['outcome'] = 'created';
+check( 'then the networks; one the zone has an option for is not checked', SyncPlan::next( $tasks ), 1 );
+$tasks = array_values( array_slice( $tasks, 1 ) );
+$task  = SyncPlan::advance( $tasks[0], SyncPlan::UNAVAILABLE );
 check( 'a country without delivery checks the next', array( $task['outcome'], $task['next'] ), array( null, 1 ) );
 check( 'the first country that delivers ends it: an option is made', SyncPlan::advance( $task, SyncPlan::AVAILABLE )['outcome'], 'deliver' );
 check( 'no country delivers: not delivered', SyncPlan::advance( $task, SyncPlan::UNAVAILABLE )['outcome'], SyncPlan::UNAVAILABLE );
 check( 'no answer and no delivery: no answer, to sync again', SyncPlan::advance( SyncPlan::advance( $tasks[0], SyncPlan::NO_ANSWER ), SyncPlan::UNAVAILABLE )['outcome'], SyncPlan::NO_ANSWER );
 $tasks[0]['outcome'] = 'created';
-check( 'every task ended: nothing next, all done', array( SyncPlan::next( $tasks ), SyncPlan::progress( $tasks ) ), array( null, array( 2, 2 ) ) );
+check( 'every task ended: nothing next, all done', array( SyncPlan::next( $tasks ), SyncPlan::progress( $tasks ) ), array( null, array( 3, 3 ) ) );
 
 fwrite( STDOUT, sprintf( "%d checks, %d failed\n", $checks, $failures ) );
 exit( $failures ? 1 : 0 );

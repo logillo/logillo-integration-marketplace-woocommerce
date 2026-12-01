@@ -25,7 +25,11 @@ order, labels, tracking — in `logillo-specs`:
     checks, per country of the zone, whether the shop's contract delivers to
     the network and says so in the option's settings.
 * **Network sync** (`NetworkSync.php`, `SyncPlan.php`). "Sync networks" in
-  Shipping → Logillo: for every zone naming countries and every network with
+  Shipping → Logillo: a zone naming countries without a courier option gets
+  one first — "Courier", with the courier's own defaults (live price, the
+  cheapest of each speed, no markup, no fallback), switched off, unchecked:
+  a live option offers only what Logillo returns for the customer's
+  address. Then, for every zone naming countries and every network with
   terminals there, one contract check per country (a parcel of the shop's
   box to the network's first terminal, never from the price cache) until one
   delivers. A network the contract delivers to and the zone has no option

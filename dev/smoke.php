@@ -267,14 +267,14 @@ $run_sync    = static function () use ( &$smoke_zones ) {
 	foreach ( $state['tasks'] as $task ) {
 		if ( 'created' === $task['outcome'] && ! in_array( $task['zone_id'], $smoke_zones, true ) ) {
 			( new WC_Shipping_Zone( $task['zone_id'] ) )->delete_shipping_method( $task['instance_id'] );
-			delete_option( 'woocommerce_logillo_terminal_' . $task['instance_id'] . '_settings' );
+			delete_option( 'woocommerce_' . ( 'courier' === $task['kind'] ? Logillo\Shipping\Plugin::METHOD_ID : Logillo\Shipping\TerminalMethod::ID ) . '_' . $task['instance_id'] . '_settings' );
 		}
 	}
 	return $state;
 };
 $outcome = static function ( $state, $zone_id, $key ) {
 	foreach ( $state['tasks'] as $task ) {
-		if ( (int) $zone_id === $task['zone_id'] && $key === $task['key'] ) {
+		if ( (int) $zone_id === $task['zone_id'] && $key === $task['key'] && ( '' === $key ) === ( 'courier' === $task['kind'] ) ) {
 			return $task;
 		}
 	}
@@ -311,6 +311,23 @@ $check(
 $check( 'a switched-off option offers nothing at checkout', ! in_array( $added[0]->get_instance_id(), array_map( static function ( $m ) { return $m->get_instance_id(); }, ( new WC_Shipping_Zone( $sync_zone->get_id() ) )->get_shipping_methods( true ) ), true ) );
 $check( "the option's settings say the contract delivers", 'available' === ( get_option( 'woocommerce_logillo_terminal_' . $added[0]->get_instance_id() . '_settings' )['contract']['EE']['status'] ?? '' ) );
 $check( 'a network the contract does not deliver to gets none, and is reported', 'unavailable' === ( $outcome( $state, $sync_zone->get_id(), 'unserved-lockers' )['outcome'] ?? '' ) );
+$couriers = static function ( $zone_id ) {
+	$found = array();
+	foreach ( ( new WC_Shipping_Zone( $zone_id ) )->get_shipping_methods( false ) as $method ) {
+		if ( $method instanceof Logillo\Shipping\ShippingMethod ) {
+			$found[] = $method;
+		}
+	}
+	return $found;
+};
+$courier = $couriers( $sync_zone->get_id() );
+$check( 'a zone without a courier option gets one', 'created' === ( $outcome( $state, $sync_zone->get_id(), '' )['outcome'] ?? '' ) && 1 === count( $courier ) );
+$check(
+	'the courier option is "Courier" at the live price, the cheapest of each speed, no markup or fallback, switched off',
+	isset( $courier[0] ) && 'Courier' === $courier[0]->get_option( 'title' ) && 'live' === $courier[0]->get_option( 'price_mode' ) && 'tiers' === $courier[0]->get_option( 'display' ) && '0' === (string) $courier[0]->get_option( 'markup_percent' ) && '' === (string) $courier[0]->get_option( 'fallback_cost' ) && ! $courier[0]->is_enabled(),
+	isset( $courier[0] ) ? wp_json_encode( array( $courier[0]->get_option( 'title' ), $courier[0]->get_option( 'price_mode' ), $courier[0]->get_option( 'display' ), $courier[0]->enabled ) ) : 'none'
+);
+$check( "a zone's own courier option is left as it is", 'exists' === ( $outcome( $state, $zone->get_id(), '' )['outcome'] ?? '' ) && 1 === count( $couriers( $zone->get_id() ) ) );
 $check( "a zone's own option is left as it is", 'exists' === ( $outcome( $state, $zone->get_id(), 'example-lockers' )['outcome'] ?? '' ) && '2.50' === get_option( $terminal_option )['cost'] && 'Example parcel terminal' === get_option( $terminal_option )['title'] );
 
 // Pressed again: nothing is added twice, nothing switched.
@@ -318,6 +335,7 @@ update_option( 'woocommerce_logillo_terminal_' . $added[0]->get_instance_id() . 
 Logillo\Shipping\NetworkSync::start();
 $state = $run_sync();
 $again = $terminal_methods( $sync_zone->get_id() );
+$check( 'syncing again adds no second courier', 'exists' === ( $outcome( $state, $sync_zone->get_id(), '' )['outcome'] ?? '' ) && 1 === count( $couriers( $sync_zone->get_id() ) ) );
 $check( 'syncing again adds nothing twice and changes nothing', 'exists' === ( $outcome( $state, $sync_zone->get_id(), 'example-lockers' )['outcome'] ?? '' ) && 1 === count( $again ) && '4.10' === $again[0]->get_option( 'cost' ) && ! $again[0]->is_enabled() );
 
 // Logillo unreachable: reported, nothing made.
