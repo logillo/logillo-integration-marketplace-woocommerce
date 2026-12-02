@@ -1,4 +1,4 @@
-.PHONY: help test lint zip release
+.PHONY: help test lint i18n zip release
 
 # The release version is the plugin header's.
 VERSION := $(shell sed -n 's/^ \* Version: *//p' plugin/logillo-shipping.php)
@@ -12,6 +12,20 @@ test: ## Unit tests of the WordPress-free core
 lint: ## Syntax check of every PHP file
 	@find plugin dev tests -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null && echo "lint ok"
 
+POT := plugin/languages/logillo-shipping.pot
+WPCLI := docker run --rm --user "$$(id -u):$$(id -g)" -v "$(CURDIR):/work" -w /work wordpress:cli-php8.3 wp
+
+i18n: ## Refresh the translation template, merge it into each language's .po, compile them
+	@$(WPCLI) i18n make-pot plugin $(POT).new --domain=logillo-shipping --slug=logillo-shipping --exclude=languages \
+		--headers='{"Report-Msgid-Bugs-To":"https://github.com/logillo/logillo-integration-marketplace-woocommerce/issues"}' > /dev/null
+	@if [ -f $(POT) ] && [ "$$(grep -v POT-Creation-Date $(POT))" = "$$(grep -v POT-Creation-Date $(POT).new)" ]; then rm $(POT).new; else mv $(POT).new $(POT); fi
+	@for po in plugin/languages/*.po; do \
+		msgmerge --quiet --update --backup=off --no-fuzzy-matching "$$po" $(POT) && \
+		msgfmt --check -o "$${po%.po}.mo" "$$po" && \
+		printf '%s: ' "$$po" && msgfmt --statistics -o /dev/null "$$po"; \
+	done
+	@$(WPCLI) i18n make-php plugin/languages > /dev/null
+
 zip: lint test ## dist/logillo-shipping-<version>.zip, the file a shop uploads
 	rm -rf dist/logillo-shipping dist/logillo-shipping-$(VERSION).zip
 	mkdir -p dist
@@ -22,6 +36,7 @@ zip: lint test ## dist/logillo-shipping-<version>.zip, the file a shop uploads
 
 release: zip ## Publish v<version> on GitHub: the zip and update.json, which shops' WordPress reads
 	@php dev/release.php check
+	@! $(MAKE) -s i18n 2>&1 | grep -E 'untranslated|fuzzy' || { echo "release: translate every text first"; exit 1; }
 	@test -z "$$(git status --porcelain)" || { echo "release: commit everything first"; exit 1; }
 	@git fetch -q origin && test "$$(git rev-parse HEAD)" = "$$(git rev-parse origin/main)" || { echo "release: push main first"; exit 1; }
 	@! git ls-remote --exit-code --tags origin "refs/tags/v$(VERSION)" > /dev/null || { echo "release: v$(VERSION) is released already"; exit 1; }

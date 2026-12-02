@@ -39,6 +39,12 @@ in `README.md`.
   `Updater.php`); `make release` publishes one to every shop — only on the
   user's word. The version lives in the header, `LOGILLO_SHIPPING_VERSION`
   and `readme.txt`'s `Stable tag`, with a changelog entry.
+- Every text a person sees goes through `__()` with domain
+  `logillo-shipping`, and has an Estonian translation: after changing texts,
+  `make i18n` and fill in `plugin/languages/logillo-shipping-et.po`
+  (portal `et.json` words). Never run woo-test's `docker compose run wpcli`:
+  it runs the site's setup script, which resets the theme, currency and
+  store address. Run WP-CLI with `docker run … wordpress:cli-php8.3 wp`.
 - Never book on Logillo's API from a test: a booking is a real transport
   order. `dev/mock-api.php` stands in; `dev/smoke.php` drives it end to end.
 - Placeholder data only in examples and tests.

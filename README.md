@@ -45,9 +45,10 @@ order, labels, tracking — in `logillo-specs`:
   Each states its name, a free-from amount and whether it is taxable.
 * **Terminals at checkout.** Under a chosen parcel terminal option, the
   network's terminals in the customer's country that take the cart's
-  parcels, grouped by city, with a search box: a searchable select in the
-  classic checkout, a list in the checkout block (`assets/terminal-block.js`,
-  no build step). Picking one prices the delivery to it; a terminal Logillo
+  parcels, grouped by city, in one box to search and pick: a searchable
+  select in the classic checkout, a combobox in the checkout block
+  (`assets/terminal-block.js`, no build step; the first 100 matches show).
+  Picking one prices the delivery to it; a terminal Logillo
   cannot reach is refused before the order is paid. A phone number is
   required. The terminal is kept on the order's shipping line and shown in the
   admin, the customer's order page and emails.
@@ -117,6 +118,24 @@ make zip
 `dist/logillo-shipping-<version>.zip` is the file a shop uploads. The version
 is the plugin header's `Version`; a release raises it together with
 `LOGILLO_SHIPPING_VERSION`, `readme.txt`'s `Stable tag` and its changelog.
+
+## Translations
+
+```sh
+make i18n
+```
+
+The plugin is written in English and translated into Estonian
+(`plugin/languages/logillo-shipping-et.po`); WordPress picks the file of the
+site's language. `make i18n` (WP-CLI in Docker, gettext on the host)
+regenerates the template `logillo-shipping.pot` from the code, merges it into
+each `.po`, and compiles the `.mo` and `.l10n.php` files WordPress reads —
+commit all four. After changing a text in the code, run it and translate
+what `msgfmt` counts as untranslated; `make release` refuses while any text is
+untranslated or fuzzy. The checkout block's texts come from PHP
+(`TerminalBlockIntegration::get_script_data`), so the script needs no
+translation file of its own. Words follow the portal's `et.json` and
+WooCommerce's own Estonian.
 
 ## Release
 

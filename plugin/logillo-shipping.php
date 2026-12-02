@@ -4,7 +4,7 @@
  * Plugin URI:           https://logillo.com/woocommerce
  * Update URI:           https://github.com/logillo/logillo-integration-marketplace-woocommerce
  * Description:          Live Logillo transport prices at checkout, booking from the order, carrier labels and tracking.
- * Version:              0.3.1
+ * Version:              0.4.0
  * Requires at least:    6.2
  * Requires PHP:         7.4
  * Requires Plugins:     woocommerce
@@ -20,7 +20,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'LOGILLO_SHIPPING_VERSION', '0.3.1' );
+define( 'LOGILLO_SHIPPING_VERSION', '0.4.0' );
 define( 'LOGILLO_SHIPPING_FILE', __FILE__ );
 define( 'LOGILLO_SHIPPING_DIR', plugin_dir_path( __FILE__ ) );
 
@@ -47,10 +47,18 @@ add_action(
 	}
 );
 
+// At init, not before: WordPress 6.7 warns about translations loaded earlier.
+add_action(
+	'init',
+	static function () {
+		load_plugin_textdomain( 'logillo-shipping', false, dirname( plugin_basename( LOGILLO_SHIPPING_FILE ) ) . '/languages' );
+	},
+	0
+);
+
 add_action(
 	'plugins_loaded',
 	static function () {
-		load_plugin_textdomain( 'logillo-shipping', false, dirname( plugin_basename( LOGILLO_SHIPPING_FILE ) ) . '/languages' );
 		if ( ! class_exists( 'WooCommerce' ) ) {
 			add_action(
 				'admin_notices',

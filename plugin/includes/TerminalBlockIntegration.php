@@ -40,6 +40,8 @@ final class TerminalBlockIntegration implements \Automattic\WooCommerce\Blocks\I
 				'filter' => __( 'Search by city, street or name', 'logillo-shipping' ),
 				'none'   => __( 'No parcel terminal matches.', 'logillo-shipping' ),
 				'load'   => __( 'Loading parcel terminals…', 'logillo-shipping' ),
+				/* translators: %d: how many more parcel terminals match */
+				'more'   => __( '%d more — keep typing to narrow the list.', 'logillo-shipping' ),
 			),
 		);
 	}

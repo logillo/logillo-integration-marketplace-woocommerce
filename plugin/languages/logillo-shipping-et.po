@@ -1,0 +1,1008 @@
+# Estonian translation of Logillo Shipping for WooCommerce.
+msgid ""
+msgstr ""
+"Project-Id-Version: Logillo Shipping for WooCommerce 0.3.1\n"
+"Report-Msgid-Bugs-To: https://github.com/logillo/logillo-integration-"
+"marketplace-woocommerce/issues\n"
+"POT-Creation-Date: 2026-12-02T11:49:58+00:00\n"
+"PO-Revision-Date: 2026-12-02 12:00+0200\n"
+"Last-Translator: Logillo\n"
+"Language-Team: Estonian\n"
+"Language: et\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: logillo-shipping\n"
+
+#. Plugin Name of the plugin
+#: logillo-shipping.php
+msgid "Logillo Shipping for WooCommerce"
+msgstr "Logillo Shipping for WooCommerce"
+
+#. Plugin URI of the plugin
+#: logillo-shipping.php
+msgid "https://logillo.com/woocommerce"
+msgstr "https://logillo.com/et/woocommerce"
+
+#. Description of the plugin
+#: logillo-shipping.php
+msgid ""
+"Live Logillo transport prices at checkout, booking from the order, carrier "
+"labels and tracking."
+msgstr ""
+"Logillo jooksvad transpordihinnad kassas, broneerimine tellimuselt, vedajate "
+"sildid ja jälgimine."
+
+#. Author of the plugin
+#: logillo-shipping.php includes/OrderAdmin.php:25 includes/SettingsPage.php:32
+#: includes/SettingsPage.php:88
+msgid "Logillo"
+msgstr "Logillo"
+
+#. Author URI of the plugin
+#: logillo-shipping.php
+msgid "https://logillo.com"
+msgstr "https://logillo.com"
+
+#: includes/Booking.php:69
+msgid "Connect Logillo first: WooCommerce → Settings → Shipping → Logillo."
+msgstr "Ühenda esmalt Logillo: WooCommerce → Seaded → Tarne → Logillo."
+
+#. translators: %s: what Logillo answered
+#: includes/Booking.php:79
+#, php-format
+msgid "Logillo booking failed: %s"
+msgstr "Logillo broneering ebaõnnestus: %s"
+
+#: includes/Booking.php:85
+msgid "Logillo answered without a booking."
+msgstr "Logillo vastas ilma broneeringuta."
+
+#. translators: 1: Logillo's booking number, 2: the collection date
+#: includes/Booking.php:105
+#, php-format
+msgid "Booked with Logillo: %1$s, collection on %2$s."
+msgstr "Broneeritud Logillos: %1$s, pealekorje %2$s."
+
+#. translators: %s: the carrier's own shipment number
+#: includes/Booking.php:111
+#, php-format
+msgid "Carrier number %s."
+msgstr "Vedaja number %s."
+
+#. translators: %s: why the courier pickup was not ordered
+#: includes/Booking.php:115
+#, php-format
+msgid "Courier pickup not ordered: %s"
+msgstr "Kullerit pealekorjeks ei tellitud: %s"
+
+#: includes/Booking.php:132
+msgid "The order names no parcel terminal."
+msgstr "Tellimusel pole pakiautomaati."
+
+#: includes/Booking.php:143
+msgid ""
+"The order has no shipping address with a country and postcode, or nothing in "
+"it ships."
+msgstr ""
+"Tellimusel pole riigi ja postiindeksiga tarneaadressi või pole selles midagi "
+"saata."
+
+#: includes/Booking.php:157
+msgid ""
+"Logillo has no service delivering this order to its parcel terminal. Book it "
+"in the Logillo portal, or ask the customer for another terminal."
+msgstr ""
+"Logillol pole teenust, mis toimetaks selle tellimuse valitud pakiautomaati. "
+"Broneeri see Logillo portaalis või palu kliendil valida teine pakiautomaat."
+
+#: includes/Booking.php:160
+msgid ""
+"No carrier priced this order's parcel. Check the products' weights and sizes "
+"and the shipping address."
+msgstr ""
+"Ükski vedaja ei andnud selle tellimuse pakile hinda. Kontrolli toodete kaalu "
+"ja mõõte ning tarneaadressi."
+
+#. translators: 1: the collection date, 2: the price
+#: includes/Booking.php:165
+#, php-format
+msgid "Logillo priced the order again for collection on %1$s: %2$s."
+msgstr "Logillo hindas tellimuse uuesti pealekorjeks %1$s: %2$s."
+
+#. translators: %s: a parcel terminal network's name
+#: includes/NetworkSync.php:124 includes/NetworkSync.php:352
+#, php-format
+msgid "%s parcel terminal"
+msgstr "%s pakiautomaat"
+
+#: includes/NetworkSync.php:161 includes/NetworkSync.php:292
+msgid "Courier"
+msgstr "Kuller"
+
+#: includes/NetworkSync.php:202
+msgid "Sync finished."
+msgstr "Sünkroonimine on lõpetatud."
+
+#. translators: 1: a shipping zone, 2: tasks done, 3: all tasks
+#: includes/NetworkSync.php:208
+#, php-format
+msgid "Adding a courier option to %1$s — %2$d of %3$d…"
+msgstr "Lisan kulleri tarneviisi tsooni %1$s — %2$d / %3$d…"
+
+#. translators: 1: a network, 2: a country code, 3: a shipping zone, 4: tasks done, 5: all tasks
+#: includes/NetworkSync.php:210
+#, php-format
+msgid "Checking %1$s in %2$s for %3$s — %4$d of %5$d…"
+msgstr "Kontrollin võrku %1$s riigis %2$s tsooni %3$s jaoks — %4$d / %5$d…"
+
+#: includes/NetworkSync.php:221 includes/SettingsPage.php:207
+msgid "You may not manage WooCommerce."
+msgstr "Sul pole õigust WooCommerce'i hallata."
+
+#: includes/NetworkSync.php:224
+msgid "Connect a Logillo API key first."
+msgstr "Ühenda esmalt Logillo API-võti."
+
+#: includes/NetworkSync.php:249
+msgid "Logillo is syncing your parcel terminal networks."
+msgstr "Logillo sünkroonib sinu pakiautomaatide võrke."
+
+#: includes/NetworkSync.php:251
+msgid "Open Shipping → Logillo to finish it."
+msgstr "Lõpetamiseks ava Tarne → Logillo."
+
+#: includes/NetworkSync.php:264
+msgid "Sync networks"
+msgstr "Sünkrooni võrgud"
+
+#: includes/NetworkSync.php:265
+msgid ""
+"Adds a courier option to each zone without one, and a parcel terminal option "
+"for each network your Logillo contract delivers to, at the default price — "
+"switched off, for you to review. Options you have are never changed."
+msgstr ""
+"Lisab igasse kullerita tsooni kulleri tarneviisi ja iga võrgu jaoks, kuhu "
+"sinu Logillo leping toimetab, pakiautomaadi tarneviisi vaikehinnaga — välja "
+"lülitatuna, et saaksid need üle vaadata. Olemasolevaid tarneviise ei muudeta "
+"kunagi."
+
+#. translators: %s: when the last sync finished
+#: includes/NetworkSync.php:272
+#, php-format
+msgid "Last synced %s."
+msgstr "Viimati sünkroonitud %s."
+
+#: includes/NetworkSync.php:274
+msgid "Not synced yet."
+msgstr "Pole veel sünkroonitud."
+
+#: includes/NetworkSync.php:280
+msgid "None of your shipping zones names a country."
+msgstr "Üheski sinu tarnetsoonis pole riiki määratud."
+
+#: includes/NetworkSync.php:284
+msgid "Zone"
+msgstr "Tsoon"
+
+#: includes/NetworkSync.php:285
+msgid "Option"
+msgstr "Tarneviis"
+
+#: includes/NetworkSync.php:286
+msgid "Result"
+msgstr "Tulemus"
+
+#: includes/NetworkSync.php:304
+msgid "The sync stopped. Press Sync networks to go on."
+msgstr "Sünkroonimine peatus. Jätkamiseks vajuta „Sünkrooni võrgud”."
+
+#: includes/NetworkSync.php:343
+msgid ""
+"<strong>Added</strong> “Courier”, switched off — set your markup and switch "
+"it on in the zone."
+msgstr ""
+"<strong>Lisatud</strong> „Kuller”, välja lülitatud — määra tsoonis oma "
+"juurdehindlus ja lülita see sisse."
+
+#: includes/NetworkSync.php:346
+msgid "The zone has a courier option already."
+msgstr "Tsoonis on kulleri tarneviis juba olemas."
+
+#: includes/NetworkSync.php:347
+msgid "Could not be added. Sync again."
+msgstr "Lisamine ebaõnnestus. Sünkrooni uuesti."
+
+#. translators: %s: the option's name
+#: includes/NetworkSync.php:354
+#, php-format
+msgid ""
+"<strong>Added</strong> “%s”, switched off — set its price and switch it on "
+"in the zone."
+msgstr ""
+"<strong>Lisatud</strong> „%s”, välja lülitatud — määra tsoonis selle hind ja "
+"lülita see sisse."
+
+#: includes/NetworkSync.php:356
+msgid "The zone has an option for it already."
+msgstr "Tsoonis on selle jaoks tarneviis juba olemas."
+
+#: includes/NetworkSync.php:358
+msgid "Your Logillo contract does not deliver to it. Ask Logillo to add it."
+msgstr "Sinu Logillo leping sinna ei toimeta. Palu Logillol see lisada."
+
+#: includes/NetworkSync.php:360
+msgid "Logillo did not answer. Sync again later."
+msgstr "Logillo ei vastanud. Sünkrooni hiljem uuesti."
+
+#: includes/OrderAdmin.php:36
+msgid "Chosen at checkout:"
+msgstr "Valitud kassas:"
+
+#. translators: %s: Logillo's price for the shipment
+#: includes/OrderAdmin.php:39
+#, php-format
+msgid "Logillo's price: %s"
+msgstr "Logillo hind: %s"
+
+#: includes/OrderAdmin.php:41
+msgid "Booking prices it."
+msgstr "Hind leitakse broneerimisel."
+
+#: includes/OrderAdmin.php:45
+msgid ""
+"This order did not choose Logillo at checkout. Booking prices it now and "
+"takes the cheapest service."
+msgstr ""
+"Selle tellimuse puhul ei valitud kassas Logillot. Broneerimine leiab hinna "
+"nüüd ja valib odavaima teenuse."
+
+#: includes/OrderAdmin.php:47 includes/OrderAdmin.php:150
+msgid "Book with Logillo"
+msgstr "Broneeri Logillos"
+
+#. translators: %s: the carrier's own shipment number
+#: includes/OrderAdmin.php:57
+#, php-format
+msgid "Carrier number: %s"
+msgstr "Vedaja number: %s"
+
+#. translators: %s: the collection date
+#: includes/OrderAdmin.php:62
+#, php-format
+msgid "Collection: %s"
+msgstr "Pealekorje: %s"
+
+#: includes/OrderAdmin.php:67
+msgid "Courier pickup not ordered:"
+msgstr "Kullerit pealekorjeks ei tellitud:"
+
+#: includes/OrderAdmin.php:71
+msgid "Download label"
+msgstr "Laadi silt alla"
+
+#: includes/OrderAdmin.php:73
+msgid "Refresh status"
+msgstr "Värskenda olekut"
+
+#: includes/OrderAdmin.php:76
+msgid "Carrier's tracking page"
+msgstr "Vedaja jälgimisleht"
+
+#. translators: 1: order number, 2: Logillo's booking number
+#: includes/OrderAdmin.php:85
+#, php-format
+msgid "Order %1$s booked with Logillo: %2$s."
+msgstr "Tellimus %1$s broneeriti Logillos: %2$s."
+
+#. translators: %s: what Logillo answered
+#: includes/OrderAdmin.php:88
+#, php-format
+msgid "Logillo did not book the order: %s"
+msgstr "Logillo ei broneerinud tellimust: %s"
+
+#. translators: %s: what Logillo answered
+#: includes/OrderAdmin.php:102 includes/OrderAdmin.php:115
+#, php-format
+msgid "The label could not be fetched: %s"
+msgstr "Silti ei õnnestunud alla laadida: %s"
+
+#. translators: %d: seconds
+#: includes/OrderAdmin.php:108
+#, php-format
+msgid "The carrier is still producing the label. Try again in %d seconds."
+msgstr "Vedaja koostab silti veel. Proovi uuesti %d sekundi pärast."
+
+#. translators: %s: the shipment's status
+#: includes/OrderAdmin.php:141
+#, php-format
+msgid "Logillo status: %s."
+msgstr "Logillo olek: %s."
+
+#. translators: %s: what Logillo answered
+#: includes/OrderAdmin.php:144
+#, php-format
+msgid "The status could not be read: %s"
+msgstr "Olekut ei õnnestunud lugeda: %s"
+
+#. translators: %d: number of orders
+#: includes/OrderAdmin.php:177
+#, php-format
+msgid "%d order booked with Logillo."
+msgid_plural "%d orders booked with Logillo."
+msgstr[0] "%d tellimus broneeriti Logillos."
+msgstr[1] "%d tellimust broneeriti Logillos."
+
+#: includes/OrderAdmin.php:180
+msgid "Not booked:"
+msgstr "Broneerimata:"
+
+#: includes/OrderAdmin.php:213
+msgid "You may not manage orders."
+msgstr "Sul pole õigust tellimusi hallata."
+
+#: includes/OrderAdmin.php:217
+msgid "No such order."
+msgstr "Sellist tellimust pole."
+
+#: includes/Regions.php:24
+msgid "Europe (EU North)"
+msgstr "Euroopa (EU North)"
+
+#: includes/Regions.php:31
+msgid "Development (Logillo testing)"
+msgstr "Arendus (Logillo testimine)"
+
+#. translators: %s: the company the API key belongs to
+#: includes/SettingsPage.php:66
+#, php-format
+msgid "Connected to %s."
+msgstr "Ühendatud: %s."
+
+#: includes/SettingsPage.php:67
+msgid "Not connected yet: save a key to connect."
+msgstr "Pole veel ühendatud: ühendamiseks salvesta võti."
+
+#: includes/SettingsPage.php:90
+msgid ""
+"Shared by the Logillo courier and Logillo parcel terminal methods you add to "
+"your shipping zones."
+msgstr ""
+"Ühine kõigile Logillo kulleri ja Logillo pakiautomaadi tarneviisidele, mille "
+"oma tarnetsoonidesse lisad."
+
+#: includes/SettingsPage.php:96
+msgid "Connection"
+msgstr "Ühendus"
+
+#: includes/SettingsPage.php:98
+msgid ""
+"Create an integration under Company → Integrations in the Logillo portal, "
+"give it an API key, and paste the key here."
+msgstr ""
+"Loo Logillo portaalis jaotises Minu ettevõte → Integratsioonid "
+"integratsioon, anna sellele API-võti ja kleebi võti siia."
+
+#: includes/SettingsPage.php:100
+msgid "API key"
+msgstr "API-võti"
+
+#: includes/SettingsPage.php:101
+msgid "Region"
+msgstr "Piirkond"
+
+#: includes/SettingsPage.php:101
+msgid "The Logillo region your company is in. Logillo tells you which."
+msgstr "Sinu ettevõtte Logillo piirkond. Logillo ütleb, milline."
+
+#: includes/SettingsPage.php:104
+msgid "Check the key"
+msgstr "Võtme kontroll"
+
+#: includes/SettingsPage.php:112
+msgid "Parcel terminal networks"
+msgstr "Pakiautomaatide võrgud"
+
+#: includes/SettingsPage.php:114
+msgid ""
+"Your shipping zones offer Logillo as a \"Logillo courier\" option, at "
+"Logillo's live price, and a \"Logillo parcel terminal\" option per network, "
+"at a price you fix. The sync adds them for you."
+msgstr ""
+"Sinu tarnetsoonid pakuvad Logillot tarneviisina „Logillo kuller” Logillo "
+"jooksva hinnaga ja iga võrgu kohta tarneviisina „Logillo pakiautomaat” sinu "
+"määratud hinnaga. Sünkroonimine lisab need sinu eest."
+
+#: includes/SettingsPage.php:116
+msgid "Default parcel terminal price"
+msgstr "Pakiautomaadi vaikehind"
+
+#: includes/SettingsPage.php:116
+msgid "The price of an option the sync adds, until you change it there."
+msgstr "Sünkroonimisel lisatud tarneviisi hind, kuni sa seda seal muudad."
+
+#: includes/SettingsPage.php:119
+msgid "Sync with your contract"
+msgstr "Sünkroonimine lepinguga"
+
+#: includes/SettingsPage.php:127
+msgid "Collection"
+msgstr "Pealekorje"
+
+#: includes/SettingsPage.php:129
+msgid ""
+"Where carriers collect your parcels. Blank address fields take the store "
+"address from WooCommerce → Settings → General. Carriers need a contact phone "
+"to book."
+msgstr ""
+"Kust vedajad sinu pakid peale võtavad. Tühjad aadressiväljad võtavad poe "
+"aadressi jaotisest WooCommerce → Seaded → Üldine. Broneerimiseks vajavad "
+"vedajad kontaktisiku telefoni."
+
+#: includes/SettingsPage.php:131
+msgid "Company"
+msgstr "Ettevõte"
+
+#: includes/SettingsPage.php:132
+msgid "Contact person"
+msgstr "Kontaktisik"
+
+#: includes/SettingsPage.php:133
+msgid "Contact phone"
+msgstr "Kontaktisiku telefon"
+
+#: includes/SettingsPage.php:134
+msgid "Contact email"
+msgstr "Kontaktisiku e-post"
+
+#: includes/SettingsPage.php:135
+msgid "Street"
+msgstr "Tänav"
+
+#: includes/SettingsPage.php:136
+msgid "Street, second line"
+msgstr "Tänav, teine rida"
+
+#: includes/SettingsPage.php:137
+msgid "City"
+msgstr "Linn"
+
+#: includes/SettingsPage.php:138
+msgid "Postcode"
+msgstr "Postiindeks"
+
+#: includes/SettingsPage.php:139
+msgid "Country code"
+msgstr "Riigikood"
+
+#: includes/SettingsPage.php:139
+msgid "Two letters, such as EE."
+msgstr "Kaks tähte, näiteks EE."
+
+#: includes/SettingsPage.php:140
+msgid "Days to prepare an order"
+msgstr "Päevi tellimuse ettevalmistamiseks"
+
+#: includes/SettingsPage.php:140
+msgid "Working days between the order and its collection."
+msgstr "Tööpäevi tellimuse ja selle pealekorje vahel."
+
+#: includes/SettingsPage.php:141
+msgid "Same-day cut-off"
+msgstr "Sama päeva tähtaeg"
+
+#: includes/SettingsPage.php:141
+msgid "Orders after this time (HH:MM) are collected on the next working day."
+msgstr ""
+"Pärast seda kellaaega (HH:MM) tehtud tellimused võetakse peale järgmisel "
+"tööpäeval."
+
+#: includes/SettingsPage.php:142
+msgid "Courier pickup"
+msgstr "Kulleri tellimine"
+
+#: includes/SettingsPage.php:142
+msgid "Order the courier with the booking"
+msgstr "Telli kuller koos broneeringuga"
+
+#: includes/SettingsPage.php:142
+msgid ""
+"For services the courier collects on request. Leave it off when you hand "
+"parcels in yourself or have a regular pickup."
+msgstr ""
+"Teenustele, mille puhul kuller tuleb pakile järele tellimise peale. Jäta "
+"välja lülitatuks, kui viid pakid ise kohale või sul on püsiv pealekorje."
+
+#: includes/SettingsPage.php:143
+msgid "Parcels ready from"
+msgstr "Pakid valmis alates"
+
+#: includes/SettingsPage.php:144
+msgid "Collect by"
+msgstr "Pealekorje hiljemalt"
+
+#: includes/SettingsPage.php:149
+msgid "Parcels"
+msgstr "Pakid"
+
+#: includes/SettingsPage.php:151
+msgid ""
+"An order ships as one box, grown to fit its largest product, split into more "
+"boxes when it is heavier than the limit. Give your products weights and "
+"sizes for the best prices."
+msgstr ""
+"Tellimus saadetakse ühe kastina, mis suureneb suurima toote mõõtu, ja "
+"jagatakse mitmeks kastiks, kui see on piirangust raskem. Parimate hindade "
+"saamiseks lisa toodetele kaal ja mõõdud."
+
+#: includes/SettingsPage.php:153
+msgid "Box length, cm"
+msgstr "Kasti pikkus, cm"
+
+#: includes/SettingsPage.php:154
+msgid "Box width, cm"
+msgstr "Kasti laius, cm"
+
+#: includes/SettingsPage.php:155
+msgid "Box height, cm"
+msgstr "Kasti kõrgus, cm"
+
+#: includes/SettingsPage.php:156
+msgid "Packaging weight per box, kg"
+msgstr "Pakendi kaal kasti kohta, kg"
+
+#: includes/SettingsPage.php:157
+msgid "Weight of a product without one, kg"
+msgstr "Kaaluta toote kaal, kg"
+
+#: includes/SettingsPage.php:158
+msgid "Heaviest box, kg"
+msgstr "Raskeim kast, kg"
+
+#: includes/SettingsPage.php:163
+msgid "Behaviour"
+msgstr "Käitumine"
+
+#: includes/SettingsPage.php:166
+msgid "Wait for prices, seconds"
+msgstr "Hindade ootamine, sekundit"
+
+#: includes/SettingsPage.php:166
+msgid ""
+"How long checkout waits for the carriers. Most answer within 10 seconds."
+msgstr "Kui kaua kassa vedajaid ootab. Enamik vastab 10 sekundi jooksul."
+
+#: includes/SettingsPage.php:167
+msgid "Delivered orders"
+msgstr "Kohale toimetatud tellimused"
+
+#: includes/SettingsPage.php:167
+msgid "Mark the order completed when the carrier delivers it"
+msgstr "Märgi tellimus lõpetatuks, kui vedaja selle kohale toimetab"
+
+#: includes/SettingsPage.php:168
+msgid "Debug log"
+msgstr "Silumislogi"
+
+#: includes/SettingsPage.php:168
+msgid "Log price searches and bookings"
+msgstr "Logi hinnaotsingud ja broneeringud"
+
+#: includes/SettingsPage.php:168
+msgid ""
+"In WooCommerce → Status → Logs, source \"logillo\". Errors are always logged."
+msgstr ""
+"Jaotises WooCommerce → Olek → Logid, allikas „logillo”. Vead logitakse alati."
+
+#: includes/SettingsPage.php:179
+msgid "Test connection"
+msgstr "Testi ühendust"
+
+#: includes/SettingsPage.php:184
+msgid "Checking…"
+msgstr "Kontrollin…"
+
+#: includes/SettingsPage.php:193
+msgid "The check could not run."
+msgstr "Kontrolli ei õnnestunud käivitada."
+
+#: includes/SettingsPage.php:212
+msgid "Paste the API key first."
+msgstr "Kleebi esmalt API-võti."
+
+#: includes/SettingsPage.php:218 includes/SettingsPage.php:243
+msgid "The key belongs to no company in Logillo."
+msgstr "See võti ei kuulu Logillos ühelegi ettevõttele."
+
+#. translators: 1: the company the key belongs to, 2: a Logillo region
+#: includes/SettingsPage.php:222
+#, php-format
+msgid "Connected to %1$s in %2$s."
+msgstr "Ühendatud: %1$s, piirkond %2$s."
+
+#. translators: %s: a Logillo region
+#: includes/SettingsPage.php:226
+#, php-format
+msgid "This key isn't accepted in %s. Check the region and the key."
+msgstr "Piirkond %s seda võtit ei aktsepteeri. Kontrolli piirkonda ja võtit."
+
+#. translators: %s: what Logillo answered
+#: includes/SettingsPage.php:229
+#, php-format
+msgid "Logillo could not be reached: %s"
+msgstr "Logilloga ei saanud ühendust: %s"
+
+#. translators: %s: the company the API key belongs to
+#: includes/SettingsPage.php:249
+#, php-format
+msgid "Connected to Logillo as %s."
+msgstr "Ühendatud Logilloga kui %s."
+
+#. translators: %s: what Logillo answered
+#: includes/SettingsPage.php:256
+#, php-format
+msgid "Logillo did not accept the key: %s"
+msgstr "Logillo ei aktsepteerinud võtit: %s"
+
+#: includes/ShippingMethod.php:15
+msgid "Logillo courier"
+msgstr "Logillo kuller"
+
+#: includes/ShippingMethod.php:16
+msgid ""
+"Delivery to the customer's address by a Logillo carrier, at Logillo's live "
+"price or at your own. Book the order with Logillo from the order page, print "
+"the carrier label and follow the delivery."
+msgstr ""
+"Kohaletoimetamine kliendi aadressile Logillo vedajaga, Logillo jooksva või "
+"sinu enda hinnaga. Broneeri tellimus Logillos tellimuse lehelt, prindi "
+"vedaja silt ja jälgi kohaletoimetamist."
+
+#: includes/ShippingMethod.php:23 includes/ShippingMethod.php:34
+msgid "Delivery"
+msgstr "Kohaletoimetamine"
+
+#: includes/ShippingMethod.php:31 includes/TerminalMethod.php:55
+msgid "Name"
+msgstr "Nimi"
+
+#: includes/ShippingMethod.php:33
+msgid "Shown for a service whose carrier Logillo doesn't name to your account."
+msgstr "Näidatakse teenusel, mille vedajat Logillo sinu kontole ei nimeta."
+
+#: includes/ShippingMethod.php:37 includes/TerminalMethod.php:68
+msgid "Price"
+msgstr "Hind"
+
+#: includes/ShippingMethod.php:41
+msgid "Logillo's live price, with your markup"
+msgstr "Logillo jooksev hind koos sinu juurdehindlusega"
+
+#: includes/ShippingMethod.php:42
+msgid "A price you fix"
+msgstr "Sinu määratud hind"
+
+#: includes/ShippingMethod.php:46
+msgid "Fixed price"
+msgstr "Fikseeritud hind"
+
+#: includes/ShippingMethod.php:48
+msgid ""
+"With a fixed price, booking takes the cheapest courier service, or the "
+"cheapest of the speed below."
+msgstr ""
+"Fikseeritud hinna korral valitakse broneerimisel odavaim kulleriteenus või "
+"allpool valitud kiiruse odavaim."
+
+#: includes/ShippingMethod.php:52
+msgid "Speed booked at a fixed price"
+msgstr "Fikseeritud hinnaga broneeritav kiirus"
+
+#: includes/ShippingMethod.php:56
+msgid "Any — the cheapest"
+msgstr "Ükskõik milline — odavaim"
+
+#: includes/ShippingMethod.php:57
+msgid "Economy"
+msgstr "Ökonoomne"
+
+#: includes/ShippingMethod.php:58
+msgid "Standard"
+msgstr "Standard"
+
+#: includes/ShippingMethod.php:59
+msgid "Express"
+msgstr "Ekspress"
+
+#: includes/ShippingMethod.php:63
+msgid "Offer at live prices"
+msgstr "Jooksvate hindadega pakutakse"
+
+#: includes/ShippingMethod.php:67
+msgid "The cheapest of each speed (economy, standard, express)"
+msgstr "Iga kiiruse odavaim (ökonoomne, standard, ekspress)"
+
+#: includes/ShippingMethod.php:68
+msgid "Only the cheapest"
+msgstr "Ainult odavaim"
+
+#: includes/ShippingMethod.php:69
+msgid "Every service"
+msgstr "Kõik teenused"
+
+#: includes/ShippingMethod.php:73
+msgid "Markup, %"
+msgstr "Juurdehindlus, %"
+
+#: includes/ShippingMethod.php:75
+msgid "Added to Logillo's price, which excludes VAT."
+msgstr "Lisatakse Logillo hinnale, mis on käibemaksuta."
+
+#: includes/ShippingMethod.php:79
+msgid "Markup, fixed amount"
+msgstr "Juurdehindlus, fikseeritud summa"
+
+#: includes/ShippingMethod.php:84
+msgid "Round up to"
+msgstr "Ümarda üles"
+
+#: includes/ShippingMethod.php:88
+msgid "No rounding"
+msgstr "Ümardamata"
+
+#: includes/ShippingMethod.php:95 includes/TerminalMethod.php:73
+msgid "Free from"
+msgstr "Tasuta alates"
+
+#: includes/ShippingMethod.php:97
+msgid "Cart subtotal from which the cheapest service is free. Blank: never."
+msgstr ""
+"Ostukorvi vahesumma, millest alates on odavaim teenus tasuta. Tühi: mitte "
+"kunagi."
+
+#: includes/ShippingMethod.php:101
+msgid "Price when Logillo has none"
+msgstr "Hind, kui Logillol seda pole"
+
+#: includes/ShippingMethod.php:103
+msgid "Offered when no price arrives in time. Blank: offer nothing."
+msgstr "Pakutakse, kui hind ei saabu õigel ajal. Tühi: ei pakuta midagi."
+
+#: includes/ShippingMethod.php:107 includes/TerminalMethod.php:79
+msgid "Tax status"
+msgstr "Maksustamine"
+
+#: includes/ShippingMethod.php:111 includes/TerminalMethod.php:83
+msgid "Taxable"
+msgstr "Maksustatav"
+
+#: includes/ShippingMethod.php:112 includes/TerminalMethod.php:84
+msgctxt "Tax status"
+msgid "None"
+msgstr "Puudub"
+
+#. translators: 1: the zone's name for Logillo delivery, 2: a speed such as Economy
+#: includes/ShippingMethod.php:221
+#, php-format
+msgid "%1$s, %2$s"
+msgstr "%1$s, %2$s"
+
+#. translators: %s: a date
+#: includes/ShippingMethod.php:237
+#, php-format
+msgid "delivery by %s"
+msgstr "kohale hiljemalt %s"
+
+#. translators: %s: a number of days, or a range such as 2–3
+#: includes/ShippingMethod.php:250
+#, php-format
+msgid "%s business day"
+msgid_plural "%s business days"
+msgstr[0] "%s tööpäev"
+msgstr[1] "%s tööpäeva"
+
+#. translators: %s: a number of days, or a range such as 2–3
+#: includes/ShippingMethod.php:253
+#, php-format
+msgid "%s day"
+msgid_plural "%s days"
+msgstr[0] "%s päev"
+msgstr[1] "%s päeva"
+
+#. translators: %s: a number of hours, or a range such as 24–48
+#: includes/ShippingMethod.php:256
+#, php-format
+msgid "%s hour"
+msgid_plural "%s hours"
+msgstr[0] "%s tund"
+msgstr[1] "%s tundi"
+
+#: includes/TerminalBlockIntegration.php:39 includes/TerminalCheckout.php:140
+msgid "Choose a parcel terminal"
+msgstr "Vali pakiautomaat"
+
+#: includes/TerminalBlockIntegration.php:40
+msgid "Search by city, street or name"
+msgstr "Otsi linna, tänava või nime järgi"
+
+#: includes/TerminalBlockIntegration.php:41
+msgid "No parcel terminal matches."
+msgstr "Sobivat pakiautomaati ei leitud."
+
+#: includes/TerminalBlockIntegration.php:42
+msgid "Loading parcel terminals…"
+msgstr "Laadin pakiautomaate…"
+
+#. translators: %d: how many more parcel terminals match
+#: includes/TerminalBlockIntegration.php:44
+#, php-format
+msgid "%d more — keep typing to narrow the list."
+msgstr "Veel %d — kirjuta edasi, et nimekirja kitsendada."
+
+#: includes/TerminalCheckout.php:113
+msgid "Choose a parcel terminal."
+msgstr "Vali pakiautomaat."
+
+#: includes/TerminalCheckout.php:116
+msgid "This parcel terminal cannot take your order. Choose another one."
+msgstr "See pakiautomaat ei saa sinu tellimust vastu võtta. Vali mõni teine."
+
+#: includes/TerminalCheckout.php:218
+msgid ""
+"A phone number is needed for delivery to a parcel terminal: the terminal "
+"sends its code to it."
+msgstr ""
+"Pakiautomaati tarnimiseks on vaja telefoninumbrit: automaat saadab sellele "
+"koodi."
+
+#: includes/TerminalCheckout.php:246 includes/TerminalCheckout.php:254
+#: includes/TerminalCheckout.php:272 includes/TerminalMethod.php:26
+#: includes/TerminalMethod.php:58
+msgid "Parcel terminal"
+msgstr "Pakiautomaat"
+
+#: includes/TerminalCheckout.php:282 includes/TerminalCheckout.php:289
+#: includes/TerminalCheckout.php:291
+msgid "Parcel terminal:"
+msgstr "Pakiautomaat:"
+
+#: includes/TerminalMethod.php:18
+msgid "Logillo parcel terminal"
+msgstr "Logillo pakiautomaat"
+
+#: includes/TerminalMethod.php:19
+msgid ""
+"Delivery to a parcel terminal of one network, at a price you fix. The "
+"customer picks the terminal at checkout. Add one for each network you offer; "
+"the connection and collection address are under Shipping → Logillo."
+msgstr ""
+"Kohaletoimetamine ühe võrgu pakiautomaati sinu määratud hinnaga. Klient "
+"valib pakiautomaadi kassas. Lisa üks iga pakutava võrgu jaoks; ühendus ja "
+"pealekorje aadress on jaotises Tarne → Logillo."
+
+#: includes/TerminalMethod.php:34
+msgid "Choose a network"
+msgstr "Vali võrk"
+
+#. translators: %s: the network the method was set to
+#: includes/TerminalMethod.php:50
+#, php-format
+msgid "%s — no longer listed"
+msgstr "%s — pole enam nimekirjas"
+
+#: includes/TerminalMethod.php:57
+msgid "What your customers see, such as \"Smartpost parcel terminal\"."
+msgstr "Mida sinu kliendid näevad, näiteks „Smartpost pakiautomaat”."
+
+#: includes/TerminalMethod.php:61
+msgid "Network"
+msgstr "Võrk"
+
+#: includes/TerminalMethod.php:75
+msgid "Cart subtotal from which this delivery is free. Blank: never."
+msgstr ""
+"Ostukorvi vahesumma, millest alates on see kohaletoimetamine tasuta. Tühi: "
+"mitte kunagi."
+
+#: includes/TerminalMethod.php:189
+msgid "Saving checks whether your Logillo contract delivers to this network."
+msgstr ""
+"Salvestamisel kontrollitakse, kas sinu Logillo leping toimetab sellesse "
+"võrku."
+
+#. translators: 1: a country code, 2: when Logillo answered
+#: includes/TerminalMethod.php:196
+#, php-format
+msgid "%1$s: your Logillo contract delivers to this network (checked %2$s)."
+msgstr "%1$s: sinu Logillo leping toimetab sellesse võrku (kontrollitud %2$s)."
+
+#. translators: 1: a country code, 2: when Logillo answered
+#: includes/TerminalMethod.php:199
+#, php-format
+msgid ""
+"%1$s: your Logillo contract has no service delivering to this network "
+"(checked %2$s). Customers who pick its terminals are asked for another; ask "
+"Logillo to add it."
+msgstr ""
+"%1$s: sinu Logillo lepingus pole teenust, mis sellesse võrku toimetaks "
+"(kontrollitud %2$s). Selle võrgu pakiautomaadi valinud kliendil palutakse "
+"valida teine; palu Logillol see lisada."
+
+#. translators: %s: a country code
+#: includes/TerminalMethod.php:202
+#, php-format
+msgid "%s: Logillo has not answered yet; save again to check."
+msgstr "%s: Logillo pole veel vastanud; kontrollimiseks salvesta uuesti."
+
+#: includes/Tracking.php:25
+msgid "Waiting for the carrier"
+msgstr "Ootame vedaja vastust"
+
+#: includes/Tracking.php:26
+msgid "Sent to the carrier"
+msgstr "Vedajale saadetud"
+
+#: includes/Tracking.php:27
+msgid "Confirmed by the carrier"
+msgstr "Vedaja kinnitas"
+
+#: includes/Tracking.php:28
+msgid "Pickup scheduled"
+msgstr "Pealekorje planeeritud"
+
+#: includes/Tracking.php:29
+msgid "Picked up"
+msgstr "Peale võetud"
+
+#: includes/Tracking.php:30
+msgid "In transit"
+msgstr "Teel"
+
+#: includes/Tracking.php:31
+msgid "Out for delivery"
+msgstr "Kohaletoimetamisel"
+
+#: includes/Tracking.php:32
+msgid "Ready for pickup"
+msgstr "Valmis kättesaamiseks"
+
+#: includes/Tracking.php:33
+msgid "Delivered"
+msgstr "Kohale toimetatud"
+
+#: includes/Tracking.php:34
+msgid "Returned"
+msgstr "Tagastatud"
+
+#: includes/Tracking.php:35
+msgid "Cancelled"
+msgstr "Tühistatud"
+
+#: includes/Tracking.php:36
+msgid "Refused by the carrier"
+msgstr "Vedaja keeldus"
+
+#. translators: %s: the shipment's status, such as In transit
+#: includes/Tracking.php:107
+#, php-format
+msgid "Logillo: %s."
+msgstr "Logillo: %s."
+
+#: includes/Tracking.php:115
+msgid "The carrier delivered the order."
+msgstr "Vedaja toimetas tellimuse kohale."
+
+#: includes/Tracking.php:130 includes/Tracking.php:133
+#: includes/Tracking.php:142
+msgid "Track your parcel:"
+msgstr "Jälgi oma pakki:"
+
+#: includes/Tracking.php:133 includes/Tracking.php:142
+msgid "the carrier's tracking page"
+msgstr "vedaja jälgimisleht"
+
+#: logillo-shipping.php:66
+msgid "Logillo Shipping needs WooCommerce to be installed and active."
+msgstr "Logillo Shipping vajab paigaldatud ja aktiivset WooCommerce'i."

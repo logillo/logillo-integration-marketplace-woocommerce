@@ -4,7 +4,7 @@ Tags: shipping, shipping rates, labels, tracking, courier
 Requires at least: 6.2
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 0.3.1
+Stable tag: 0.4.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -23,6 +23,8 @@ Logillo prices your parcel with the carriers on your Logillo contract and books 
 You need a Logillo account. Ask Logillo for one at https://logillo.com, then create an integration and its API key under Company → Integrations in the Logillo portal.
 
 Prices are Logillo's, without VAT; WooCommerce adds tax as your shipping tax settings say. Deliveries within the European Union.
+
+The plugin speaks English and Estonian: it follows the site's language.
 
 == Installation ==
 
@@ -47,6 +49,10 @@ A quote holds for 24 hours and for the collection date it was given. When it no 
 WordPress shows "Update available" on the Plugins screen when Logillo releases a new version; update from there, or turn on auto-updates for the plugin.
 
 == Changelog ==
+
+= 0.4.0 =
+* In Estonian: an Estonian site shows the plugin's checkout, order, email and settings texts in Estonian.
+* At the checkout block, one box searches and picks the parcel terminal: typing narrows the list under it, and a click or Enter picks one.
 
 = 0.3.1 =
 * The sync also adds a courier option, "Courier" at Logillo's live price and switched off, to each shipping zone that has none.

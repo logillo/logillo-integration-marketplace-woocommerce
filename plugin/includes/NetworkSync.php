@@ -348,8 +348,10 @@ final class NetworkSync {
 		}
 		switch ( $task['outcome'] ) {
 			case 'created':
+				/* translators: %s: a parcel terminal network's name */
+				$name = sprintf( __( '%s parcel terminal', 'logillo-shipping' ), $task['network'] );
 				/* translators: %s: the option's name */
-				return sprintf( __( '<strong>Added</strong> “%s”, switched off — set its price and switch it on in the zone.', 'logillo-shipping' ), esc_html( sprintf( __( '%s parcel terminal', 'logillo-shipping' ), $task['network'] ) ) );
+				return sprintf( __( '<strong>Added</strong> “%s”, switched off — set its price and switch it on in the zone.', 'logillo-shipping' ), esc_html( $name ) );
 			case 'exists':
 				return esc_html__( 'The zone has an option for it already.', 'logillo-shipping' );
 			case SyncPlan::UNAVAILABLE:
