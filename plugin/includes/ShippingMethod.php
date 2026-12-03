@@ -1,6 +1,10 @@
 <?php
 namespace Logillo\Shipping;
 
+use Logillo\Marketplace\ApiError;
+use Logillo\Marketplace\Quote;
+use Logillo\Marketplace\RateBook;
+
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -156,17 +160,7 @@ class ShippingMethod extends \WC_Shipping_Method {
 					'label'     => $this->rate_label( $quote ),
 					'cost'      => $free && 0 === $index ? 0 : $cost,
 					'package'   => $package,
-					'meta_data' => array(
-						'_logillo_quote_id'    => $quote['id'],
-						'_logillo_pricing_id'  => $result['pricingId'],
-						'_logillo_pickup_date' => $result['pickupDate'],
-						'_logillo_valid_until' => isset( $quote['validUntil'] ) ? $quote['validUntil'] : '',
-						'_logillo_pickup_mode' => isset( $quote['pickupMode'] ) ? $quote['pickupMode'] : '',
-						'_logillo_service_id'  => isset( $quote['carrierServiceId'] ) ? $quote['carrierServiceId'] : '',
-						'_logillo_tier'        => RateBook::tier_of( $quote ),
-						'_logillo_sell_price'  => (int) $quote['sellPrice'],
-						'_logillo_currency'    => isset( $quote['currency'] ) ? $quote['currency'] : '',
-					),
+					'meta_data' => Quoter::line_meta( $quote, $result['pricingId'], $result['pickupDate'] ),
 				)
 			);
 		}
@@ -212,10 +206,7 @@ class ShippingMethod extends \WC_Shipping_Method {
 
 	/** The service's name, else its speed, else the zone's name; with the delivery estimate. */
 	private function rate_label( array $quote ) {
-		$name = trim( (string) ( isset( $quote['carrierServiceName'] ) ? $quote['carrierServiceName'] : '' ) );
-		if ( '' === $name ) {
-			$name = trim( (string) ( isset( $quote['carrierName'] ) ? $quote['carrierName'] : '' ) );
-		}
+		$name = Quote::name( $quote );
 		if ( '' === $name && ! empty( $quote['serviceTier']['name'] ) ) {
 			/* translators: 1: the zone's name for Logillo delivery, 2: a speed such as Economy */
 			$name = sprintf( __( '%1$s, %2$s', 'logillo-shipping' ), $this->title, $quote['serviceTier']['name'] );
@@ -229,22 +220,18 @@ class ShippingMethod extends \WC_Shipping_Method {
 
 	/** When the carrier says the parcel arrives: a date, a transit time, or nothing. */
 	public static function estimate( array $quote ) {
-		if ( ! empty( $quote['deliveryEstimateTo'] ) ) {
-			$day = substr( (string) $quote['deliveryEstimateTo'], 0, 10 );
-			$at  = strtotime( $day . ' 12:00:00 UTC' );
-			if ( $at ) {
-				/* translators: %s: a date */
-				return sprintf( __( 'delivery by %s', 'logillo-shipping' ), date_i18n( get_option( 'date_format' ), $at ) );
-			}
-		}
-		$min  = isset( $quote['transitTimeMin'] ) ? (int) $quote['transitTimeMin'] : 0;
-		$max  = isset( $quote['transitTimeMax'] ) ? (int) $quote['transitTimeMax'] : 0;
-		$unit = isset( $quote['transitTimeUnit'] ) ? (string) $quote['transitTimeUnit'] : '';
-		if ( $max <= 0 || '' === $unit ) {
+		$estimate = Quote::estimate( $quote );
+		if ( ! $estimate ) {
 			return '';
 		}
-		$span = $min > 0 && $min < $max ? $min . '–' . $max : (string) $max;
-		switch ( $unit ) {
+		if ( isset( $estimate['by'] ) ) {
+			$at = strtotime( $estimate['by'] . ' 12:00:00 UTC' );
+			/* translators: %s: a date */
+			return $at ? sprintf( __( 'delivery by %s', 'logillo-shipping' ), date_i18n( get_option( 'date_format' ), $at ) ) : '';
+		}
+		$max  = $estimate['max'];
+		$span = $estimate['min'] < $max ? $estimate['min'] . '–' . $max : (string) $max;
+		switch ( $estimate['unit'] ) {
 			case 'business_days':
 				/* translators: %s: a number of days, or a range such as 2–3 */
 				return sprintf( _n( '%s business day', '%s business days', $max, 'logillo-shipping' ), $span );

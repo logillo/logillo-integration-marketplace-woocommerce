@@ -1,6 +1,12 @@
 <?php
 namespace Logillo\Shipping;
 
+use Logillo\Marketplace\ApiError;
+use Logillo\Marketplace\BookingRequest;
+use Logillo\Marketplace\Quote;
+use Logillo\Marketplace\RateBook;
+use Logillo\Marketplace\TerminalCheck;
+
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -80,20 +86,20 @@ final class Booking {
 			Plugin::log( sprintf( 'Booking order %s failed: %s', $order->get_order_number(), $e->describe() ), 'error' );
 			throw $e;
 		}
-		$success = isset( $outcome['success'] ) && is_array( $outcome['success'] ) ? $outcome['success'] : array();
-		if ( empty( $success['shipmentBookingId'] ) ) {
+		$booked = BookingRequest::outcome( $outcome );
+		if ( ! $booked ) {
 			throw new \RuntimeException( __( 'Logillo answered without a booking.', 'logillo-shipping' ) );
 		}
 
-		$status = isset( $success['bookingStatus'] ) ? (string) $success['bookingStatus'] : '';
-		$order->update_meta_data( self::BOOKING_ID, (string) $success['shipmentBookingId'] );
-		$order->update_meta_data( self::SHIPMENT_ID, isset( $success['shipmentId'] ) ? (string) $success['shipmentId'] : '' );
-		$order->update_meta_data( self::BOOKING_NUMBER, isset( $success['bookingNumber'] ) ? (string) $success['bookingNumber'] : '' );
-		$order->update_meta_data( self::CARRIER_REF, isset( $success['carrierBookingReference'] ) ? (string) $success['carrierBookingReference'] : '' );
-		$order->update_meta_data( self::TRACKING_URL, isset( $success['trackingUrl'] ) ? (string) $success['trackingUrl'] : '' );
+		$status = $booked['status'];
+		$order->update_meta_data( self::BOOKING_ID, $booked['booking_id'] );
+		$order->update_meta_data( self::SHIPMENT_ID, $booked['shipment_id'] );
+		$order->update_meta_data( self::BOOKING_NUMBER, $booked['booking_number'] );
+		$order->update_meta_data( self::CARRIER_REF, $booked['carrier_reference'] );
+		$order->update_meta_data( self::TRACKING_URL, $booked['tracking_url'] );
 		$order->update_meta_data( self::STATUS, $status );
-		$order->update_meta_data( self::LABEL_AVAILABLE, ! empty( $success['labelAvailable'] ) ? 'yes' : 'no' );
-		$order->update_meta_data( self::PICKUP_WARNING, isset( $success['pickupWarning'] ) ? (string) $success['pickupWarning'] : '' );
+		$order->update_meta_data( self::LABEL_AVAILABLE, $booked['label_available'] ? 'yes' : 'no' );
+		$order->update_meta_data( self::PICKUP_WARNING, $booked['pickup_warning'] );
 		$order->update_meta_data( self::PICKUP_DATE, $quote['pickupDate'] );
 		$order->update_meta_data( self::BOOKED_PRICE, wp_json_encode( array( 'sellPrice' => (int) $quote['sellPrice'], 'currency' => $quote['currency'] ) ) );
 		$order->update_meta_data( self::BOOKED_QUOTE, $quote['id'] );
@@ -103,19 +109,19 @@ final class Booking {
 		$note = sprintf(
 			/* translators: 1: Logillo's booking number, 2: the collection date */
 			__( 'Booked with Logillo: %1$s, collection on %2$s.', 'logillo-shipping' ),
-			isset( $success['bookingNumber'] ) ? $success['bookingNumber'] : $success['shipmentBookingId'],
+			$booked['booking_number'],
 			$quote['pickupDate']
 		);
-		if ( ! empty( $success['carrierBookingReference'] ) ) {
+		if ( '' !== $booked['carrier_reference'] ) {
 			/* translators: %s: the carrier's own shipment number */
-			$note .= ' ' . sprintf( __( 'Carrier number %s.', 'logillo-shipping' ), $success['carrierBookingReference'] );
+			$note .= ' ' . sprintf( __( 'Carrier number %s.', 'logillo-shipping' ), $booked['carrier_reference'] );
 		}
-		if ( ! empty( $success['pickupWarning'] ) ) {
+		if ( '' !== $booked['pickup_warning'] ) {
 			/* translators: %s: why the courier pickup was not ordered */
-			$note .= ' ' . sprintf( __( 'Courier pickup not ordered: %s', 'logillo-shipping' ), $success['pickupWarning'] );
+			$note .= ' ' . sprintf( __( 'Courier pickup not ordered: %s', 'logillo-shipping' ), $booked['pickup_warning'] );
 		}
 		$order->add_order_note( $note );
-		return $success;
+		return $outcome['success'];
 	}
 
 	/**
@@ -131,9 +137,8 @@ final class Booking {
 		if ( $chosen && $chosen['terminal'] && ( '' === $chosen['pointId'] || '' === $chosen['placeId'] ) ) {
 			throw new \RuntimeException( __( 'The order names no parcel terminal.', 'logillo-shipping' ) );
 		}
-		if ( $chosen && '' !== $chosen['id'] && '' !== $chosen['pickupDate'] && $chosen['pickupDate'] >= $earliest
-			&& '' !== $chosen['validUntil'] && strtotime( $chosen['validUntil'] ) > time() + 600
-			&& ! self::booked_by_another_order( $chosen['id'], $order ) ) {
+		$kept = $chosen ? array( 'quote_id' => $chosen['id'], 'pickup_date' => $chosen['pickupDate'], 'valid_until' => $chosen['validUntil'] ) : null;
+		if ( $kept && Quote::still_bookable( $kept, $earliest, time() ) && ! self::booked_by_another_order( $chosen['id'], $order ) ) {
 			return $chosen;
 		}
 
@@ -192,56 +197,32 @@ final class Booking {
 
 	/** The booking request for the order on the quote. */
 	private static function request( \WC_Order $order, array $quote, array $settings ) {
-		$chosen      = self::chosen_quote( $order );
-		$to_terminal = $chosen && $chosen['terminal'];
-		$shipping    = $order->has_shipping_address();
+		$chosen   = self::chosen_quote( $order );
+		$shipping = $order->has_shipping_address();
 		$first    = $shipping ? $order->get_shipping_first_name() : $order->get_billing_first_name();
 		$last     = $shipping ? $order->get_shipping_last_name() : $order->get_billing_last_name();
-		$company  = $shipping ? $order->get_shipping_company() : $order->get_billing_company();
-		$person   = trim( $first . ' ' . $last );
 		$phone    = method_exists( $order, 'get_shipping_phone' ) ? (string) $order->get_shipping_phone() : '';
 		if ( '' === trim( $phone ) ) {
 			$phone = (string) $order->get_billing_phone();
 		}
-
-		// One key per order: a retry after a timeout returns the order's
-		// booking, also when the retry priced the order again. The order key
-		// is random, so two shops' orders never share one.
-		$body = array(
-			'shipmentQuoteId'      => $quote['id'],
-			'idempotencyKey'       => $order->get_order_key(),
-			'reference'            => (string) $order->get_order_number(),
-			'recipientName'        => '' !== trim( (string) $company ) && ! $to_terminal ? $company : $person,
-			'deliveryContactName'  => $person,
-			'deliveryContactPhone' => $phone,
-			'deliveryContactEmail' => (string) $order->get_billing_email(),
-			'pickupContactName'    => $settings['pickup_contact_name'],
-			'pickupContactPhone'   => $settings['pickup_phone'],
-			'pickupContactEmail'   => $settings['pickup_email'],
-		);
-
-		// A courier collects on request (on_demand, or a service stating no
-		// mode) only when the shop orders one; pickup_first always needs the
-		// window. drop_off and scheduled need nothing.
-		$mode = $quote['pickupMode'];
-		$asks = 'yes' === $settings['register_pickup'] && in_array( $mode, array( 'on_demand', '' ), true );
-		if ( $asks || 'pickup_first' === $mode ) {
-			$date = \DateTimeImmutable::createFromFormat( '!Y-m-d', $quote['pickupDate'], wp_timezone() );
-			if ( $date ) {
-				list( $ready, $close )  = Schedule::window( $date, $settings['pickup_from'], $settings['pickup_to'] );
-				$body['pickupReadyAt'] = $ready->format( DATE_RFC3339 );
-				$body['pickupCloseAt'] = $close->format( DATE_RFC3339 );
-				if ( $asks ) {
-					$body['registerPickup'] = true;
-				}
-			}
-		}
-
-		return array_filter(
-			$body,
-			static function ( $value ) {
-				return ! ( is_string( $value ) && '' === trim( $value ) );
-			}
+		return BookingRequest::build(
+			array(
+				'id'          => $quote['id'],
+				'pickup_date' => $quote['pickupDate'],
+				'pickup_mode' => $quote['pickupMode'],
+			),
+			array(
+				// The order key is random: a retry returns the order's booking.
+				'idempotency_key' => $order->get_order_key(),
+				'reference'       => (string) $order->get_order_number(),
+				'company'         => (string) ( $shipping ? $order->get_shipping_company() : $order->get_billing_company() ),
+				'person'          => trim( $first . ' ' . $last ),
+				'phone'           => $phone,
+				'email'           => (string) $order->get_billing_email(),
+				'terminal'        => $chosen && $chosen['terminal'],
+			),
+			$settings,
+			wp_timezone()
 		);
 	}
 }

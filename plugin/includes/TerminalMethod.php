@@ -1,6 +1,10 @@
 <?php
 namespace Logillo\Shipping;
 
+use Logillo\Marketplace\ContractCheck;
+use Logillo\Marketplace\SyncPlan;
+use Logillo\Marketplace\TerminalCheck;
+
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -140,11 +144,7 @@ class TerminalMethod extends \WC_Shipping_Method {
 		if ( ! $request ) {
 			return SyncPlan::NO_ANSWER;
 		}
-		$check = TerminalCheck::run( $request, (string) $points[0]['id'], get_woocommerce_currency(), max( 3, (int) $settings['quote_timeout'] ), false );
-		if ( ! empty( $check['error'] ) || TerminalCheck::PENDING === $check['status'] ) {
-			return SyncPlan::NO_ANSWER;
-		}
-		return TerminalCheck::AVAILABLE === $check['status'] ? SyncPlan::AVAILABLE : SyncPlan::UNAVAILABLE;
+		return TerminalCheck::finding( TerminalCheck::run( Quoter::search(), $request, (string) $points[0]['id'], get_woocommerce_currency(), max( 3, (int) $settings['quote_timeout'] ), false ) );
 	}
 
 	/** Checks the network in each country of the zone and keeps what Logillo answered on the option. */

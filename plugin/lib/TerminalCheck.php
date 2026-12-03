@@ -1,5 +1,5 @@
 <?php
-namespace Logillo\Shipping;
+namespace Logillo\Marketplace;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -7,8 +7,7 @@ defined( 'ABSPATH' ) || exit;
  * Whether Logillo delivers to a parcel terminal: a price search to the
  * terminal's place, and the cheapest quote for that very terminal. Run when a
  * customer picks a terminal, so a terminal Logillo cannot reach is turned
- * down before the order is paid, and when a shop saves a parcel terminal
- * method, as a check of its contract.
+ * down before the order is paid, and when a shop checks its contract.
  */
 final class TerminalCheck {
 	const AVAILABLE   = 'available';
@@ -19,14 +18,14 @@ final class TerminalCheck {
 	 * Checks a terminal for a price search $request already made to its
 	 * place. Returns the status and, when available, the quote with the
 	 * search's id and collection date. Without $use_cache the search is its
-	 * own: a contract check always asks Logillo.
+	 * own: a contract check always asks Logillo. `error` marks a try that
+	 * could not reach Logillo.
 	 */
-	public static function run( array $request, $point_id, $currency, $timeout, $use_cache = true ) {
+	public static function run( PriceSearch $search, array $request, $point_id, $currency, $timeout, $use_cache = true ) {
 		try {
-			$result = Quoter::price( $request, $timeout, $use_cache );
+			$result = $search->run( $request, $timeout, $use_cache );
 		} catch ( ApiError $e ) {
-			Plugin::log( sprintf( 'Checking parcel terminal %s failed: %s', $point_id, $e->describe() ), 'error' );
-			// Refused at checkout; `error` keeps a contract check's last answer.
+			$search->log( sprintf( 'Checking parcel terminal %s failed: %s', $point_id, $e->describe() ), 'error' );
 			return array( 'status' => self::UNAVAILABLE, 'error' => true );
 		}
 		if ( ! $result ) {
@@ -34,7 +33,7 @@ final class TerminalCheck {
 		}
 		$quote = RateBook::replacement( self::quotes_for( $result['quotes'], $point_id ), '', '', $currency );
 		if ( ! $quote ) {
-			$running = isset( $result['status'] ) && ! in_array( $result['status'], Quoter::FINAL_STATUSES, true );
+			$running = isset( $result['status'] ) && ! PriceSearch::is_final( $result );
 			return array( 'status' => $running ? self::PENDING : self::UNAVAILABLE );
 		}
 		return array(
@@ -58,24 +57,26 @@ final class TerminalCheck {
 	}
 
 	/**
-	 * The order meta a checked quote leaves on the order's shipping line, so
-	 * booking takes it while it holds.
+	 * A contract check's finding for a network sync: SyncPlan::AVAILABLE,
+	 * UNAVAILABLE, or NO_ANSWER when Logillo could not be reached or did not
+	 * answer in time.
 	 */
-	public static function line_meta( array $check ) {
+	public static function finding( array $check ) {
+		if ( ! empty( $check['error'] ) || self::PENDING === $check['status'] ) {
+			return SyncPlan::NO_ANSWER;
+		}
+		return self::AVAILABLE === $check['status'] ? SyncPlan::AVAILABLE : SyncPlan::UNAVAILABLE;
+	}
+
+	/**
+	 * What booking needs of a checked quote, so it takes the quote while it
+	 * holds: quote_id, pricing_id, pickup_date, valid_until, pickup_mode,
+	 * service_id, tier, sell_price, currency. Empty unless available.
+	 */
+	public static function chosen( array $check ) {
 		if ( self::AVAILABLE !== $check['status'] ) {
 			return array();
 		}
-		$quote = $check['quote'];
-		return array(
-			'_logillo_quote_id'    => (string) $quote['id'],
-			'_logillo_pricing_id'  => (string) $check['pricingId'],
-			'_logillo_pickup_date' => (string) $check['pickupDate'],
-			'_logillo_valid_until' => isset( $quote['validUntil'] ) ? (string) $quote['validUntil'] : '',
-			'_logillo_pickup_mode' => isset( $quote['pickupMode'] ) ? (string) $quote['pickupMode'] : '',
-			'_logillo_service_id'  => isset( $quote['carrierServiceId'] ) ? (string) $quote['carrierServiceId'] : '',
-			'_logillo_tier'        => RateBook::tier_of( $quote ),
-			'_logillo_sell_price'  => (int) $quote['sellPrice'],
-			'_logillo_currency'    => isset( $quote['currency'] ) ? (string) $quote['currency'] : '',
-		);
+		return Quote::chosen( $check['quote'], $check['pricingId'], $check['pickupDate'] );
 	}
 }

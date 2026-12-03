@@ -1,12 +1,12 @@
 <?php
-namespace Logillo\Shipping;
+namespace Logillo\Marketplace;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * The plan of a network sync (NetworkSync): per shipping zone naming
+ * The plan of a network sync: per shipping zone naming
  * countries, a courier task, then one task per parcel terminal network with
- * terminals in the zone's countries, and how a task ends. Free of WordPress.
+ * terminals in the zone's countries, and how a task ends.
  *
  * A courier task (kind courier) is never checked: a zone without a courier
  * option gets one, which prices live and so offers only what Logillo

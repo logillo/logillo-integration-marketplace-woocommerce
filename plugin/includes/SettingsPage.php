@@ -1,6 +1,8 @@
 <?php
 namespace Logillo\Shipping;
 
+use Logillo\Marketplace\ApiError;
+
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -213,7 +215,7 @@ final class SettingsPage {
 		}
 		$name = Regions::options()[ $region ];
 		try {
-			$company = ( new ApiClient( Regions::api_base( $region ), $key ) )->own_company();
+			$company = Plugin::client( Regions::api_base( $region ), $key )->own_company();
 			if ( ! is_array( $company ) || empty( $company['id'] ) ) {
 				wp_send_json_error( __( 'The key belongs to no company in Logillo.', 'logillo-shipping' ) );
 			}

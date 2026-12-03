@@ -1,5 +1,5 @@
 <?php
-namespace Logillo\Shipping;
+namespace Logillo\Marketplace;
 
 defined( 'ABSPATH' ) || exit;
 

@@ -1,19 +1,21 @@
 <?php
 namespace Logillo\Shipping;
 
+use Logillo\Marketplace\ApiError;
+use Logillo\Marketplace\PriceRequest;
+use Logillo\Marketplace\PriceSearch;
+use Logillo\Marketplace\Quote;
+use Logillo\Marketplace\Schedule;
+use Logillo\Marketplace\Units;
+
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Prices a cart or an order with Logillo. A price search runs once per cart
- * and address: its final result is kept for half an hour, and a search still
- * running when checkout stopped waiting is rejoined by its id rather than
- * priced again.
+ * Prices a cart or an order with Logillo: WooCommerce's carts and orders as
+ * the library's price inquiries (PriceRequest), run by its PriceSearch.
  */
 final class Quoter {
-	const RESULT_TTL     = 1800;
-	const PENDING_TTL    = 600;
-	const SESSION_KEY    = 'logillo_pending';
-	const FINAL_STATUSES = array( 'completed', 'completed_with_errors', 'failed', 'invalid' );
+	const SESSION_KEY = 'logillo_pending';
 
 	/**
 	 * The price inquiry for a cart's shipping package; null until the
@@ -78,8 +80,7 @@ final class Quoter {
 	 * a place of parcel terminals: what a shop's contract check prices.
 	 */
 	public static function request_for_default_parcel( array $settings, $place_id ) {
-		$nowhere = array( 'country' => '', 'postcode' => '', 'city' => '', 'state' => '', 'address_1' => '', 'address_2' => '', 'company' => '' );
-		return self::request( $nowhere, array( array( 'quantity' => 1 ) ), $settings, self::collection_date( $settings ), $place_id );
+		return PriceRequest::default_parcel( $settings, self::collection_date( $settings ), $place_id );
 	}
 
 	/** The parcels a cart's shipping package ships as. */
@@ -99,15 +100,7 @@ final class Quoter {
 	}
 
 	private static function pack( array $lines, array $settings ) {
-		return Parcels::pack(
-			$lines,
-			array(
-				'default_weight'    => (float) $settings['default_weight'],
-				'packaging_weight'  => (float) $settings['packaging_weight'],
-				'box'               => array( (float) $settings['box_length'], (float) $settings['box_width'], (float) $settings['box_height'] ),
-				'max_parcel_weight' => (float) $settings['max_parcel_weight'],
-			)
-		);
+		return PriceRequest::parcels( $lines, $settings );
 	}
 
 	/** The first collection date from now, in the shop's time zone. */
@@ -125,50 +118,27 @@ final class Quoter {
 	 * @throws ApiError When Logillo refuses the inquiry.
 	 */
 	public static function price( array $request, $timeout, $use_cache = true ) {
-		$signature = md5( (string) wp_json_encode( $request ) );
-		$final_key = 'logillo_q_' . $signature;
-		$wait_key  = 'logillo_p_' . $signature;
-		if ( $use_cache ) {
-			$final = get_transient( $final_key );
-			if ( is_array( $final ) ) {
-				return $final;
-			}
-		}
-
-		$api        = Plugin::api();
-		$pricing_id = $use_cache ? (string) get_transient( $wait_key ) : '';
-		try {
-			if ( '' === $pricing_id ) {
-				$pricing_id = $api->create_pricing( $request );
-				if ( $use_cache ) {
-					set_transient( $wait_key, $pricing_id, self::PENDING_TTL );
-				}
-			}
-			$result = $api->price( $pricing_id, $timeout );
-		} catch ( ApiError $e ) {
-			if ( $e->timed_out ) {
-				Plugin::log( sprintf( 'Price search %s still running after %ds; rejoined on the next calculation.', $pricing_id, $timeout ) );
-				self::mark_pending( true );
-				return null;
-			}
-			delete_transient( $wait_key );
-			throw $e;
-		}
-
-		$result               = is_array( $result ) ? $result : array();
-		$result['pricingId']  = $pricing_id;
-		$result['pickupDate'] = $request['pickupDate'];
-		$result['quotes']     = isset( $result['quotes'] ) && is_array( $result['quotes'] ) ? $result['quotes'] : array();
-		if ( in_array( isset( $result['status'] ) ? $result['status'] : '', self::FINAL_STATUSES, true ) ) {
-			if ( $use_cache ) {
-				set_transient( $final_key, $result, self::RESULT_TTL );
-				delete_transient( $wait_key );
-			}
-			self::mark_pending( false );
-		} else {
-			self::mark_pending( true );
-		}
+		$search = self::search();
+		$result = $search->run( $request, $timeout, $use_cache );
+		self::mark_pending( $search->pending() );
 		return $result;
+	}
+
+	/** The library's price search, with the shop's key and WordPress's transients. */
+	public static function search() {
+		return new PriceSearch( Plugin::api(), new WpStore(), array( Plugin::class, 'log' ) );
+	}
+
+	/**
+	 * The order meta a quote chosen at checkout leaves on the order's
+	 * shipping line, so booking takes it while it holds.
+	 */
+	public static function line_meta( array $quote, $pricing_id, $pickup_date ) {
+		$meta = array();
+		foreach ( Quote::chosen( $quote, $pricing_id, $pickup_date ) as $key => $value ) {
+			$meta[ '_logillo_' . $key ] = $value;
+		}
+		return $meta;
 	}
 
 	/**
@@ -204,53 +174,6 @@ final class Quoter {
 	}
 
 	private static function request( array $to, array $lines, array $settings, \DateTimeImmutable $collection, $place_id = '' ) {
-		$country  = strtoupper( trim( (string) $to['country'] ) );
-		$postcode = trim( (string) $to['postcode'] );
-		$to_place = '' !== (string) $place_id;
-		if ( '' === $settings['party_id'] || ( ! $to_place && ( '' === $country || '' === $postcode ) ) ) {
-			return null;
-		}
-		$packages = self::pack( $lines, $settings );
-		if ( ! $packages ) {
-			return null;
-		}
-		$request = array(
-			'partyId'             => $settings['party_id'],
-			'pickupDate'          => $collection->format( 'Y-m-d' ),
-			'pickupCountryCode'   => $settings['pickup_country'],
-			'pickupPostalCode'    => $settings['pickup_postcode'],
-			'pickupCity'          => $settings['pickup_city'],
-			'pickupStreetLine1'   => $settings['pickup_street1'],
-			'pickupStreetLine2'   => $settings['pickup_street2'],
-			'pickupCompanyName'   => $settings['pickup_company'],
-			'pickupContactName'   => $settings['pickup_contact_name'],
-			'pickupContactPhone'  => $settings['pickup_phone'],
-			'pickupContactEmail'  => $settings['pickup_email'],
-			'deliveryCountryCode' => $country,
-			'deliveryPostalCode'  => $postcode,
-			'deliveryCity'        => trim( (string) $to['city'] ),
-			'deliveryRegion'      => trim( (string) $to['state'] ),
-			'deliveryStreetLine1' => trim( (string) $to['address_1'] ),
-			'deliveryStreetLine2' => trim( (string) $to['address_2'] ),
-			'deliveryCompanyName' => trim( (string) $to['company'] ),
-			// A shop's customers are people at home unless the order names a company.
-			'deliveryResidential' => '' === trim( (string) $to['company'] ),
-			'packages'            => $packages,
-		);
-		if ( $to_place ) {
-			// The place's own address is the delivery stop, and a terminal is
-			// no household.
-			foreach ( array( 'deliveryCountryCode', 'deliveryPostalCode', 'deliveryCity', 'deliveryRegion', 'deliveryStreetLine1', 'deliveryStreetLine2', 'deliveryCompanyName' ) as $field ) {
-				unset( $request[ $field ] );
-			}
-			$request['deliveryPickupPointPlaceId'] = (string) $place_id;
-			$request['deliveryResidential']        = false;
-		}
-		return array_filter(
-			$request,
-			static function ( $value ) {
-				return ! ( is_string( $value ) && '' === trim( $value ) );
-			}
-		);
+		return PriceRequest::build( $to, $lines, $settings, $collection, $place_id );
 	}
 }

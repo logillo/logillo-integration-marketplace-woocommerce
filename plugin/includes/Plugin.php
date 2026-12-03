@@ -1,6 +1,8 @@
 <?php
 namespace Logillo\Shipping;
 
+use Logillo\Marketplace\ApiClient;
+
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -53,7 +55,18 @@ final class Plugin {
 	 */
 	public static function api() {
 		$settings = Settings::get();
-		return new ApiClient( $settings['api_base'], $settings['api_key'] );
+		return self::client( $settings['api_base'], $settings['api_key'] );
+	}
+
+	/** An API client for an address and key, as this plugin calls Logillo. */
+	public static function client( $base, $key ) {
+		return new ApiClient(
+			$base,
+			$key,
+			new WpTransport(),
+			'LogilloShipping/' . LOGILLO_SHIPPING_VERSION . ' WooCommerce/' . ( defined( 'WC_VERSION' ) ? WC_VERSION : '?' ),
+			__( 'Enter the Logillo API key in WooCommerce → Settings → Shipping → Logillo.', 'logillo-shipping' )
+		);
 	}
 
 	/**

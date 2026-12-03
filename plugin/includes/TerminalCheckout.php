@@ -1,6 +1,9 @@
 <?php
 namespace Logillo\Shipping;
 
+use Logillo\Marketplace\PointLimits;
+use Logillo\Marketplace\TerminalCheck;
+
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -100,7 +103,7 @@ final class TerminalCheckout {
 		if ( ! $request ) {
 			return array( 'status' => TerminalCheck::UNAVAILABLE );
 		}
-		$result               = TerminalCheck::run( $request, (string) $point['id'], get_woocommerce_currency(), max( 3, (int) $settings['quote_timeout'] ) );
+		$result               = TerminalCheck::run( Quoter::search(), $request, (string) $point['id'], get_woocommerce_currency(), max( 3, (int) $settings['quote_timeout'] ) );
 		$checks[ $signature ] = $result;
 		WC()->session->set( self::CHECKS, array_slice( $checks, -20, null, true ) );
 		return $result;
@@ -254,7 +257,9 @@ final class TerminalCheckout {
 		$item->add_meta_data( __( 'Parcel terminal', 'logillo-shipping' ), Terminals::describe( $point ), true );
 		$item->add_meta_data( '_logillo_point_id', (string) $point['id'], true );
 		$item->add_meta_data( '_logillo_place_id', (string) $point['placeId'], true );
-		foreach ( TerminalCheck::line_meta( self::check( $chosen ) ) as $key => $value ) {
+		$check = self::check( $chosen );
+		$meta  = TerminalCheck::AVAILABLE === $check['status'] ? Quoter::line_meta( $check['quote'], $check['pricingId'], $check['pickupDate'] ) : array();
+		foreach ( $meta as $key => $value ) {
 			$item->add_meta_data( $key, $value, true );
 		}
 	}

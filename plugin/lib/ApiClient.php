@@ -1,5 +1,5 @@
 <?php
-namespace Logillo\Shipping;
+namespace Logillo\Marketplace;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -12,10 +12,23 @@ final class ApiClient {
 	private $base;
 	/** @var string */
 	private $key;
+	/** @var Transport */
+	private $transport;
+	/** @var string */
+	private $user_agent;
+	/** @var string */
+	private $not_configured;
 
-	public function __construct( $base, $key ) {
-		$this->base = rtrim( (string) $base, '/' );
-		$this->key  = trim( (string) $key );
+	/**
+	 * @param string $not_configured What to tell the shop when no key is set:
+	 *                               where its platform keeps the key.
+	 */
+	public function __construct( $base, $key, Transport $transport, $user_agent, $not_configured = 'Enter the Logillo API key.' ) {
+		$this->base           = rtrim( (string) $base, '/' );
+		$this->key            = trim( (string) $key );
+		$this->transport      = $transport;
+		$this->user_agent     = (string) $user_agent;
+		$this->not_configured = (string) $not_configured;
 	}
 
 	public function configured() {
@@ -90,35 +103,22 @@ final class ApiClient {
 
 	private function raw( $method, $path, array $query, $body, $timeout ) {
 		if ( ! $this->configured() ) {
-			throw new ApiError( 'NOT_CONFIGURED', 'Enter the Logillo API key in WooCommerce → Settings → Shipping → Logillo.' );
+			throw new ApiError( 'NOT_CONFIGURED', $this->not_configured );
 		}
 		$url = $this->base . $path;
 		if ( $query ) {
 			$url .= '?' . http_build_query( $query );
 		}
-		$args = array(
-			'method'  => $method,
-			'timeout' => max( 1, (int) $timeout ),
-			'headers' => array(
-				'Authorization' => 'Bearer ' . $this->key,
-				'Accept'        => 'application/json, application/pdf, */*',
-				'User-Agent'    => 'LogilloShipping/' . LOGILLO_SHIPPING_VERSION . ' WooCommerce/' . ( defined( 'WC_VERSION' ) ? WC_VERSION : '?' ),
-			),
+		$headers = array(
+			'Authorization' => 'Bearer ' . $this->key,
+			'Accept'        => 'application/json, application/pdf, */*',
+			'User-Agent'    => $this->user_agent,
 		);
+		$encoded = null;
 		if ( null !== $body ) {
-			$args['headers']['Content-Type'] = 'application/json';
-			$args['body']                    = wp_json_encode( $body );
+			$headers['Content-Type'] = 'application/json';
+			$encoded                 = json_encode( $body, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
 		}
-		$response = wp_remote_request( $url, $args );
-		if ( is_wp_error( $response ) ) {
-			$message   = $response->get_error_message();
-			$timed_out = false !== stripos( $message, 'timed out' ) || false !== stripos( $message, 'timeout' );
-			throw new ApiError( 'NETWORK', 'Logillo could not be reached: ' . $message, 0, true, '', array(), $timed_out );
-		}
-		return array(
-			'status'  => (int) wp_remote_retrieve_response_code( $response ),
-			'headers' => wp_remote_retrieve_headers( $response ),
-			'body'    => (string) wp_remote_retrieve_body( $response ),
-		);
+		return $this->transport->request( $method, $url, $headers, $encoded, $timeout );
 	}
 }

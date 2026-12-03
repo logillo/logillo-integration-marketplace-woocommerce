@@ -1,11 +1,11 @@
 <?php
-namespace Logillo\Shipping;
+namespace Logillo\Marketplace;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * WooCommerce's weight and dimension units into the kilograms and
- * centimetres Logillo prices in.
+ * A shop's weight and dimension units into the kilograms and centimetres
+ * Logillo prices in. Both WooCommerce's and PrestaShop's unit names read.
  */
 final class Units {
 	public static function to_kg( $value, $unit ) {
@@ -14,6 +14,7 @@ final class Units {
 			case 'g':
 				return $value / 1000;
 			case 'lbs':
+			case 'lbs.':
 			case 'lb':
 				return $value * 0.45359237;
 			case 'oz':

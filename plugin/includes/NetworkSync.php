@@ -1,6 +1,8 @@
 <?php
 namespace Logillo\Shipping;
 
+use Logillo\Marketplace\SyncPlan;
+
 defined( 'ABSPATH' ) || exit;
 
 /**

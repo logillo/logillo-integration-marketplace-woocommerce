@@ -1,6 +1,9 @@
 <?php
 namespace Logillo\Shipping;
 
+use Logillo\Marketplace\ApiError;
+use Logillo\Marketplace\Statuses;
+
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -8,8 +11,6 @@ defined( 'ABSPATH' ) || exit;
  * tracking link in the customer's emails and order page.
  */
 final class Tracking {
-	const FINAL = array( 'delivered', 'returned', 'cancelled', 'failed' );
-
 	public static function register() {
 		add_action( Plugin::CRON_HOOK, array( self::class, 'sync' ) );
 		add_action( 'woocommerce_email_order_meta', array( self::class, 'email_tracking' ), 20, 3 );
@@ -17,7 +18,7 @@ final class Tracking {
 	}
 
 	public static function is_final( $status ) {
-		return in_array( (string) $status, self::FINAL, true );
+		return Statuses::is_final( $status );
 	}
 
 	public static function label( $status ) {
@@ -85,18 +86,18 @@ final class Tracking {
 		if ( '' === $booking_id ) {
 			return '';
 		}
-		$entry  = Plugin::api()->latest_status( $booking_id );
-		$status = is_array( $entry ) && isset( $entry['status'] ) ? (string) $entry['status'] : '';
+		$entry  = Statuses::read( Plugin::api()->latest_status( $booking_id ) );
+		$status = $entry['status'];
 		if ( '' === $status ) {
 			return '';
 		}
 		$previous = (string) $order->get_meta( Booking::STATUS );
 		$order->update_meta_data( Booking::STATUS, $status );
-		if ( ! empty( $entry['trackingUrl'] ) && '' === (string) $order->get_meta( Booking::TRACKING_URL ) ) {
-			$order->update_meta_data( Booking::TRACKING_URL, (string) $entry['trackingUrl'] );
+		if ( '' !== $entry['tracking_url'] && '' === (string) $order->get_meta( Booking::TRACKING_URL ) ) {
+			$order->update_meta_data( Booking::TRACKING_URL, $entry['tracking_url'] );
 		}
-		if ( ! empty( $entry['carrierConfirmationReference'] ) && '' === (string) $order->get_meta( Booking::CARRIER_REF ) ) {
-			$order->update_meta_data( Booking::CARRIER_REF, (string) $entry['carrierConfirmationReference'] );
+		if ( '' !== $entry['carrier_reference'] && '' === (string) $order->get_meta( Booking::CARRIER_REF ) ) {
+			$order->update_meta_data( Booking::CARRIER_REF, $entry['carrier_reference'] );
 		}
 		self::schedule( $order, $status );
 		$order->save();
@@ -107,7 +108,7 @@ final class Tracking {
 				__( 'Logillo: %s.', 'logillo-shipping' ),
 				self::label( $status )
 			);
-			if ( ! empty( $entry['reason'] ) ) {
+			if ( '' !== $entry['reason'] ) {
 				$note .= ' ' . $entry['reason'];
 			}
 			$order->add_order_note( $note );

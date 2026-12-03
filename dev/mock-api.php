@@ -1,7 +1,8 @@
 <?php
 /**
- * A stand-in for the Logillo API, for trying the plugin without booking
+ * A stand-in for the Logillo API, for trying a plugin without booking
  * anything: php -S 0.0.0.0:9099 dev/mock-api.php
+ * Both plugins test against it; each repository's Makefile copies it.
  *
  * It answers the calls the plugin makes with placeholder data, and keeps each
  * request so a test can read what the plugin sent: GET /__requests lists them,
@@ -73,14 +74,27 @@ if ( 'GET' === $method && '/lists/v1/EE/unserved-lockers-0123456789ab.json' === 
 }
 
 // The newest release's update file, as a GitHub release carries it: a
-// version above any real one, with a package nothing serves.
+// version above any real one. Its package (?package=, the plugin's zip
+// name) is served when a test puts a zip at the temp folder's
+// logillo-mock-<name>; else nothing serves it.
+if ( 'GET' === $method && preg_match( '#^/releases/download/v9\.9\.9/([a-z-]+\.zip)$#', $path, $m ) ) {
+	$zip = sys_get_temp_dir() . '/logillo-mock-' . $m[1];
+	if ( is_file( $zip ) ) {
+		header( 'Content-Type: application/zip' );
+		readfile( $zip );
+		exit;
+	}
+	http_response_code( 404 );
+	exit;
+}
 if ( 'GET' === $method && '/update.json' === $path ) {
+	$package = isset( $_GET['package'] ) && preg_match( '/^[a-z-]+\.zip$/', $_GET['package'] ) ? $_GET['package'] : 'logillo-shipping.zip';
 	answer(
 		200,
 		array(
-			'name'         => 'Logillo Shipping for WooCommerce',
+			'name'         => 'Logillo Shipping',
 			'version'      => '9.9.9',
-			'package'      => 'http://localhost:9099/releases/download/v9.9.9/logillo-shipping.zip',
+			'package'      => 'http://localhost:9099/releases/download/v9.9.9/' . $package,
 			'url'          => 'https://logillo.com/woocommerce',
 			'requires'     => '6.2',
 			'requires_php' => '7.4',

@@ -387,9 +387,9 @@ $check( 'parcels no terminal takes get no terminal option', 0 === count( $too_he
 
 $to_place = Logillo\Shipping\Quoter::request_for_default_parcel( Settings::get(), 'place-tln-1' );
 $check( 'a delivery to a terminal names its place, not an address', 'place-tln-1' === $to_place['deliveryPickupPointPlaceId'] && ! isset( $to_place['deliveryPostalCode'] ) && false === $to_place['deliveryResidential'] );
-$available = Logillo\Shipping\TerminalCheck::run( $to_place, 'pt-tln-1', 'EUR', 10 );
+$available = Logillo\Marketplace\TerminalCheck::run( Logillo\Shipping\Quoter::search(), $to_place, 'pt-tln-1', 'EUR', 10 );
 $check( 'a terminal Logillo delivers to checks available, at its cheapest quote', 'available' === $available['status'] && 't1' === substr( $available['quote']['id'], -2 ), $available['status'] );
-$unavailable = Logillo\Shipping\TerminalCheck::run( Logillo\Shipping\Quoter::request_for_default_parcel( Settings::get(), 'place-none' ), 'pt-nrv-1', 'EUR', 10 );
+$unavailable = Logillo\Marketplace\TerminalCheck::run( Logillo\Shipping\Quoter::search(), Logillo\Shipping\Quoter::request_for_default_parcel( Settings::get(), 'place-none' ), 'pt-nrv-1', 'EUR', 10 );
 $check( 'a terminal no service reaches checks unavailable', 'unavailable' === $unavailable['status'] );
 
 $line_order = static function ( $method_id, $instance, array $meta ) use ( $product ) {

@@ -11,6 +11,10 @@ the shop company's integration key; Logillo runs nothing for it. It follows
 the rules every marketplace plugin follows — pricing a cart, booking an
 order, labels, tracking — in `logillo-specs`:
 `specs/integrations/marketplace/plugins.adoc`.
+What does not depend on WordPress — the API client, parcels, collection
+dates, the quotes offered, terminal lists and checks, the sync's plan — is the
+shared library `logillo-library-php-marketplace`, which the PrestaShop module
+carries too; `make lib` copies it into `plugin/lib/` (never edited there).
 
 ## In WooCommerce
 
@@ -112,6 +116,7 @@ order, labels, tracking — in `logillo-specs`:
 ## Build
 
 ```sh
+make lib    # copy the shared library and its mock API in
 make zip
 ```
 

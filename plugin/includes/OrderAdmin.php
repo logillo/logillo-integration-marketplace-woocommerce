@@ -1,6 +1,8 @@
 <?php
 namespace Logillo\Shipping;
 
+use Logillo\Marketplace\ApiError;
+
 defined( 'ABSPATH' ) || exit;
 
 /**

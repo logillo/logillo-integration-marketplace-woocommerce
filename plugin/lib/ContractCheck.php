@@ -1,5 +1,5 @@
 <?php
-namespace Logillo\Shipping;
+namespace Logillo\Marketplace;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -8,7 +8,7 @@ defined( 'ABSPATH' ) || exit;
  * per country: whether Logillo delivers to the network there, shown in the
  * option's settings. A check is made when the option is saved and by a
  * network sync (NetworkSync); a check that could not reach Logillo keeps the
- * last answer. Free of WordPress.
+ * last answer.
  *
  * A record: status (available, unavailable or pending), at (when Logillo
  * last answered), tried (the last try) and failed (the last try could not

@@ -19,7 +19,11 @@ in `README.md`.
 ## Notes
 
 - PHP 7.4 syntax, no Composer dependencies, WordPress coding style (tabs).
-  `make test` runs the WordPress-free core; `make zip` builds the release.
+  `make zip` builds the release. The WordPress-free core is the shared
+  library `logillo-library-php-marketplace` (namespace `Logillo\Marketplace`),
+  copied into `plugin/lib/` by `make lib` — never edit `plugin/lib/` or
+  `dev/mock-api.php`; change the library, test it there, `make lib`, then run
+  the smoke test. `make test` covers this plugin's own release facts.
 - Order queries work in both order stores: `wc_get_orders` with the
   `meta_key`/`meta_value`/`meta_compare`/`meta_type` shortcuts, never
   `meta_query` — the posts store drops it.
