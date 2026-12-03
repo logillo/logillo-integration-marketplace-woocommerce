@@ -4,3 +4,6 @@
 # OS and editor cruft
 .DS_Store
 .idea/
+
+# Composer installs these; the lock file pins them
+/plugin/vendor/

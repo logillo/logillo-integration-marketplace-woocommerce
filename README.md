@@ -14,7 +14,14 @@ order, labels, tracking — in `logillo-specs`:
 What does not depend on WordPress — the API client, parcels, collection
 dates, the quotes offered, terminal lists and checks, the sync's plan — is the
 shared library `logillo-library-php-marketplace`, which the PrestaShop module
-carries too; `make lib` copies it into `plugin/lib/` (never edited there).
+uses too: the Composer package `logillo/marketplace-core`, required in
+`plugin/composer.json` (`^0.1`) and pinned in `plugin/composer.lock`; the zip
+carries it in `plugin/vendor/`.
+
+To take a new library release: `cd plugin && composer update
+logillo/marketplace-core`, run the smoke test, commit the lock file, release
+the plugin. Dependabot (`.github/dependabot.yml`) opens a pull request for it
+when the library is released.
 
 ## In WooCommerce
 
@@ -116,7 +123,7 @@ carries too; `make lib` copies it into `plugin/lib/` (never edited there).
 ## Build
 
 ```sh
-make lib    # copy the shared library and its mock API in
+make deps   # composer install --no-dev into plugin/vendor
 make zip
 ```
 
@@ -167,10 +174,11 @@ make lint
 ```
 
 End to end, in a WordPress with WooCommerce and the plugin active, against
-`dev/mock-api.php`, a stand-in for the Logillo API:
+the library's `dev/mock-api.php` (its checkout next to this one), a stand-in
+for the Logillo API:
 
 ```sh
-php -S 0.0.0.0:9099 dev/mock-api.php   # where WordPress can reach it
+php -S 0.0.0.0:9099 ../logillo-library-php-marketplace/dev/mock-api.php   # where WordPress can reach it
 wp eval-file dev/smoke.php             # LOGILLO_MOCK: the mock as WordPress sees it
 ```
 

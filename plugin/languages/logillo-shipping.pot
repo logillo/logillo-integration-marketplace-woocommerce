@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-02T12:27:49+00:00\n"
+"POT-Creation-Date: 2026-12-03T20:00:40+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: logillo-shipping\n"
@@ -31,9 +31,9 @@ msgstr ""
 
 #. Author of the plugin
 #: logillo-shipping.php
-#: includes/OrderAdmin.php:25
-#: includes/SettingsPage.php:32
-#: includes/SettingsPage.php:88
+#: includes/OrderAdmin.php:27
+#: includes/SettingsPage.php:34
+#: includes/SettingsPage.php:90
 msgid "Logillo"
 msgstr ""
 
@@ -42,692 +42,696 @@ msgstr ""
 msgid "https://logillo.com"
 msgstr ""
 
-#: includes/Booking.php:69
+#: includes/Booking.php:75
 msgid "Connect Logillo first: WooCommerce → Settings → Shipping → Logillo."
 msgstr ""
 
 #. translators: %s: what Logillo answered
-#: includes/Booking.php:79
+#: includes/Booking.php:85
 #, php-format
 msgid "Logillo booking failed: %s"
 msgstr ""
 
-#: includes/Booking.php:85
+#: includes/Booking.php:91
 msgid "Logillo answered without a booking."
 msgstr ""
 
 #. translators: 1: Logillo's booking number, 2: the collection date
-#: includes/Booking.php:105
+#: includes/Booking.php:111
 #, php-format
 msgid "Booked with Logillo: %1$s, collection on %2$s."
 msgstr ""
 
 #. translators: %s: the carrier's own shipment number
-#: includes/Booking.php:111
+#: includes/Booking.php:117
 #, php-format
 msgid "Carrier number %s."
 msgstr ""
 
 #. translators: %s: why the courier pickup was not ordered
-#: includes/Booking.php:115
+#: includes/Booking.php:121
 #, php-format
 msgid "Courier pickup not ordered: %s"
 msgstr ""
 
-#: includes/Booking.php:132
+#: includes/Booking.php:138
 msgid "The order names no parcel terminal."
 msgstr ""
 
-#: includes/Booking.php:143
+#: includes/Booking.php:148
 msgid "The order has no shipping address with a country and postcode, or nothing in it ships."
 msgstr ""
 
-#: includes/Booking.php:157
+#: includes/Booking.php:162
 msgid "Logillo has no service delivering this order to its parcel terminal. Book it in the Logillo portal, or ask the customer for another terminal."
 msgstr ""
 
-#: includes/Booking.php:160
+#: includes/Booking.php:165
 msgid "No carrier priced this order's parcel. Check the products' weights and sizes and the shipping address."
 msgstr ""
 
 #. translators: 1: the collection date, 2: the price
-#: includes/Booking.php:165
+#: includes/Booking.php:170
 #, php-format
 msgid "Logillo priced the order again for collection on %1$s: %2$s."
 msgstr ""
 
 #. translators: %s: a parcel terminal network's name
-#: includes/NetworkSync.php:124
-#: includes/NetworkSync.php:352
+#: includes/NetworkSync.php:126
+#: includes/NetworkSync.php:354
 #, php-format
 msgid "%s parcel terminal"
 msgstr ""
 
-#: includes/NetworkSync.php:161
-#: includes/NetworkSync.php:292
+#: includes/NetworkSync.php:163
+#: includes/NetworkSync.php:294
 msgid "Courier"
 msgstr ""
 
-#: includes/NetworkSync.php:202
+#: includes/NetworkSync.php:204
 msgid "Sync finished."
 msgstr ""
 
 #. translators: 1: a shipping zone, 2: tasks done, 3: all tasks
-#: includes/NetworkSync.php:208
+#: includes/NetworkSync.php:210
 #, php-format
 msgid "Adding a courier option to %1$s — %2$d of %3$d…"
 msgstr ""
 
 #. translators: 1: a network, 2: a country code, 3: a shipping zone, 4: tasks done, 5: all tasks
-#: includes/NetworkSync.php:210
+#: includes/NetworkSync.php:212
 #, php-format
 msgid "Checking %1$s in %2$s for %3$s — %4$d of %5$d…"
 msgstr ""
 
-#: includes/NetworkSync.php:221
-#: includes/SettingsPage.php:207
+#: includes/NetworkSync.php:223
+#: includes/SettingsPage.php:209
 msgid "You may not manage WooCommerce."
 msgstr ""
 
-#: includes/NetworkSync.php:224
+#: includes/NetworkSync.php:226
 msgid "Connect a Logillo API key first."
 msgstr ""
 
-#: includes/NetworkSync.php:249
+#: includes/NetworkSync.php:251
 msgid "Logillo is syncing your parcel terminal networks."
 msgstr ""
 
-#: includes/NetworkSync.php:251
+#: includes/NetworkSync.php:253
 msgid "Open Shipping → Logillo to finish it."
 msgstr ""
 
-#: includes/NetworkSync.php:264
+#: includes/NetworkSync.php:266
 msgid "Sync networks"
 msgstr ""
 
-#: includes/NetworkSync.php:265
+#: includes/NetworkSync.php:267
 msgid "Adds a courier option to each zone without one, and a parcel terminal option for each network your Logillo contract delivers to, at the default price — switched off, for you to review. Options you have are never changed."
 msgstr ""
 
 #. translators: %s: when the last sync finished
-#: includes/NetworkSync.php:272
+#: includes/NetworkSync.php:274
 #, php-format
 msgid "Last synced %s."
 msgstr ""
 
-#: includes/NetworkSync.php:274
+#: includes/NetworkSync.php:276
 msgid "Not synced yet."
 msgstr ""
 
-#: includes/NetworkSync.php:280
+#: includes/NetworkSync.php:282
 msgid "None of your shipping zones names a country."
 msgstr ""
 
-#: includes/NetworkSync.php:284
+#: includes/NetworkSync.php:286
 msgid "Zone"
 msgstr ""
 
-#: includes/NetworkSync.php:285
+#: includes/NetworkSync.php:287
 msgid "Option"
 msgstr ""
 
-#: includes/NetworkSync.php:286
+#: includes/NetworkSync.php:288
 msgid "Result"
 msgstr ""
 
-#: includes/NetworkSync.php:304
+#: includes/NetworkSync.php:306
 msgid "The sync stopped. Press Sync networks to go on."
 msgstr ""
 
-#: includes/NetworkSync.php:343
+#: includes/NetworkSync.php:345
 msgid "<strong>Added</strong> “Courier”, switched off — set your markup and switch it on in the zone."
 msgstr ""
 
-#: includes/NetworkSync.php:346
+#: includes/NetworkSync.php:348
 msgid "The zone has a courier option already."
 msgstr ""
 
-#: includes/NetworkSync.php:347
+#: includes/NetworkSync.php:349
 msgid "Could not be added. Sync again."
 msgstr ""
 
 #. translators: %s: the option's name
-#: includes/NetworkSync.php:354
+#: includes/NetworkSync.php:356
 #, php-format
 msgid "<strong>Added</strong> “%s”, switched off — set its price and switch it on in the zone."
 msgstr ""
 
-#: includes/NetworkSync.php:356
+#: includes/NetworkSync.php:358
 msgid "The zone has an option for it already."
 msgstr ""
 
-#: includes/NetworkSync.php:358
+#: includes/NetworkSync.php:360
 msgid "Your Logillo contract does not deliver to it. Ask Logillo to add it."
 msgstr ""
 
-#: includes/NetworkSync.php:360
+#: includes/NetworkSync.php:362
 msgid "Logillo did not answer. Sync again later."
 msgstr ""
 
-#: includes/OrderAdmin.php:36
+#: includes/OrderAdmin.php:38
 msgid "Chosen at checkout:"
 msgstr ""
 
 #. translators: %s: Logillo's price for the shipment
-#: includes/OrderAdmin.php:39
+#: includes/OrderAdmin.php:41
 #, php-format
 msgid "Logillo's price: %s"
 msgstr ""
 
-#: includes/OrderAdmin.php:41
+#: includes/OrderAdmin.php:43
 msgid "Booking prices it."
 msgstr ""
 
-#: includes/OrderAdmin.php:45
+#: includes/OrderAdmin.php:47
 msgid "This order did not choose Logillo at checkout. Booking prices it now and takes the cheapest service."
 msgstr ""
 
-#: includes/OrderAdmin.php:47
-#: includes/OrderAdmin.php:150
+#: includes/OrderAdmin.php:49
+#: includes/OrderAdmin.php:152
 msgid "Book with Logillo"
 msgstr ""
 
 #. translators: %s: the carrier's own shipment number
-#: includes/OrderAdmin.php:57
+#: includes/OrderAdmin.php:59
 #, php-format
 msgid "Carrier number: %s"
 msgstr ""
 
 #. translators: %s: the collection date
-#: includes/OrderAdmin.php:62
+#: includes/OrderAdmin.php:64
 #, php-format
 msgid "Collection: %s"
 msgstr ""
 
-#: includes/OrderAdmin.php:67
+#: includes/OrderAdmin.php:69
 msgid "Courier pickup not ordered:"
 msgstr ""
 
-#: includes/OrderAdmin.php:71
+#: includes/OrderAdmin.php:73
 msgid "Download label"
 msgstr ""
 
-#: includes/OrderAdmin.php:73
+#: includes/OrderAdmin.php:75
 msgid "Refresh status"
 msgstr ""
 
-#: includes/OrderAdmin.php:76
+#: includes/OrderAdmin.php:78
 msgid "Carrier's tracking page"
 msgstr ""
 
 #. translators: 1: order number, 2: Logillo's booking number
-#: includes/OrderAdmin.php:85
+#: includes/OrderAdmin.php:87
 #, php-format
 msgid "Order %1$s booked with Logillo: %2$s."
 msgstr ""
 
 #. translators: %s: what Logillo answered
-#: includes/OrderAdmin.php:88
+#: includes/OrderAdmin.php:90
 #, php-format
 msgid "Logillo did not book the order: %s"
 msgstr ""
 
 #. translators: %s: what Logillo answered
-#: includes/OrderAdmin.php:102
-#: includes/OrderAdmin.php:115
+#: includes/OrderAdmin.php:104
+#: includes/OrderAdmin.php:117
 #, php-format
 msgid "The label could not be fetched: %s"
 msgstr ""
 
 #. translators: %d: seconds
-#: includes/OrderAdmin.php:108
+#: includes/OrderAdmin.php:110
 #, php-format
 msgid "The carrier is still producing the label. Try again in %d seconds."
 msgstr ""
 
 #. translators: %s: the shipment's status
-#: includes/OrderAdmin.php:141
+#: includes/OrderAdmin.php:143
 #, php-format
 msgid "Logillo status: %s."
 msgstr ""
 
 #. translators: %s: what Logillo answered
-#: includes/OrderAdmin.php:144
+#: includes/OrderAdmin.php:146
 #, php-format
 msgid "The status could not be read: %s"
 msgstr ""
 
 #. translators: %d: number of orders
-#: includes/OrderAdmin.php:177
+#: includes/OrderAdmin.php:179
 #, php-format
 msgid "%d order booked with Logillo."
 msgid_plural "%d orders booked with Logillo."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/OrderAdmin.php:180
+#: includes/OrderAdmin.php:182
 msgid "Not booked:"
 msgstr ""
 
-#: includes/OrderAdmin.php:213
+#: includes/OrderAdmin.php:215
 msgid "You may not manage orders."
 msgstr ""
 
-#: includes/OrderAdmin.php:217
+#: includes/OrderAdmin.php:219
 msgid "No such order."
 msgstr ""
 
-#: includes/Regions.php:24
+#: includes/Plugin.php:68
+msgid "Enter the Logillo API key in WooCommerce → Settings → Shipping → Logillo."
+msgstr ""
+
+#: includes/Regions.php:22
 msgid "Europe (EU North)"
 msgstr ""
 
-#: includes/Regions.php:31
+#: includes/Regions.php:23
 msgid "Development (Logillo testing)"
 msgstr ""
 
 #. translators: %s: the company the API key belongs to
-#: includes/SettingsPage.php:66
+#: includes/SettingsPage.php:68
 #, php-format
 msgid "Connected to %s."
 msgstr ""
 
-#: includes/SettingsPage.php:67
+#: includes/SettingsPage.php:69
 msgid "Not connected yet: save a key to connect."
 msgstr ""
 
-#: includes/SettingsPage.php:90
+#: includes/SettingsPage.php:92
 msgid "Shared by the Logillo courier and Logillo parcel terminal methods you add to your shipping zones."
 msgstr ""
 
-#: includes/SettingsPage.php:96
+#: includes/SettingsPage.php:98
 msgid "Connection"
 msgstr ""
 
-#: includes/SettingsPage.php:98
+#: includes/SettingsPage.php:100
 msgid "Create an integration under Company → Integrations in the Logillo portal, give it an API key, and paste the key here."
 msgstr ""
 
-#: includes/SettingsPage.php:100
+#: includes/SettingsPage.php:102
 msgid "API key"
 msgstr ""
 
-#: includes/SettingsPage.php:101
+#: includes/SettingsPage.php:103
 msgid "Region"
 msgstr ""
 
-#: includes/SettingsPage.php:101
+#: includes/SettingsPage.php:103
 msgid "The Logillo region your company is in. Logillo tells you which."
 msgstr ""
 
-#: includes/SettingsPage.php:104
+#: includes/SettingsPage.php:106
 msgid "Check the key"
 msgstr ""
 
-#: includes/SettingsPage.php:112
+#: includes/SettingsPage.php:114
 msgid "Parcel terminal networks"
 msgstr ""
 
-#: includes/SettingsPage.php:114
+#: includes/SettingsPage.php:116
 msgid "Your shipping zones offer Logillo as a \"Logillo courier\" option, at Logillo's live price, and a \"Logillo parcel terminal\" option per network, at a price you fix. The sync adds them for you."
 msgstr ""
 
-#: includes/SettingsPage.php:116
+#: includes/SettingsPage.php:118
 msgid "Default parcel terminal price"
 msgstr ""
 
-#: includes/SettingsPage.php:116
+#: includes/SettingsPage.php:118
 msgid "The price of an option the sync adds, until you change it there."
 msgstr ""
 
-#: includes/SettingsPage.php:119
+#: includes/SettingsPage.php:121
 msgid "Sync with your contract"
 msgstr ""
 
-#: includes/SettingsPage.php:127
+#: includes/SettingsPage.php:129
 msgid "Collection"
 msgstr ""
 
-#: includes/SettingsPage.php:129
+#: includes/SettingsPage.php:131
 msgid "Where carriers collect your parcels. Blank address fields take the store address from WooCommerce → Settings → General. Carriers need a contact phone to book."
 msgstr ""
 
-#: includes/SettingsPage.php:131
+#: includes/SettingsPage.php:133
 msgid "Company"
 msgstr ""
 
-#: includes/SettingsPage.php:132
+#: includes/SettingsPage.php:134
 msgid "Contact person"
 msgstr ""
 
-#: includes/SettingsPage.php:133
+#: includes/SettingsPage.php:135
 msgid "Contact phone"
 msgstr ""
 
-#: includes/SettingsPage.php:134
+#: includes/SettingsPage.php:136
 msgid "Contact email"
 msgstr ""
 
-#: includes/SettingsPage.php:135
+#: includes/SettingsPage.php:137
 msgid "Street"
 msgstr ""
 
-#: includes/SettingsPage.php:136
+#: includes/SettingsPage.php:138
 msgid "Street, second line"
 msgstr ""
 
-#: includes/SettingsPage.php:137
+#: includes/SettingsPage.php:139
 msgid "City"
 msgstr ""
 
-#: includes/SettingsPage.php:138
+#: includes/SettingsPage.php:140
 msgid "Postcode"
 msgstr ""
 
-#: includes/SettingsPage.php:139
+#: includes/SettingsPage.php:141
 msgid "Country code"
 msgstr ""
 
-#: includes/SettingsPage.php:139
+#: includes/SettingsPage.php:141
 msgid "Two letters, such as EE."
 msgstr ""
 
-#: includes/SettingsPage.php:140
+#: includes/SettingsPage.php:142
 msgid "Days to prepare an order"
 msgstr ""
 
-#: includes/SettingsPage.php:140
+#: includes/SettingsPage.php:142
 msgid "Working days between the order and its collection."
 msgstr ""
 
-#: includes/SettingsPage.php:141
+#: includes/SettingsPage.php:143
 msgid "Same-day cut-off"
 msgstr ""
 
-#: includes/SettingsPage.php:141
+#: includes/SettingsPage.php:143
 msgid "Orders after this time (HH:MM) are collected on the next working day."
 msgstr ""
 
-#: includes/SettingsPage.php:142
+#: includes/SettingsPage.php:144
 msgid "Courier pickup"
 msgstr ""
 
-#: includes/SettingsPage.php:142
+#: includes/SettingsPage.php:144
 msgid "Order the courier with the booking"
 msgstr ""
 
-#: includes/SettingsPage.php:142
+#: includes/SettingsPage.php:144
 msgid "For services the courier collects on request. Leave it off when you hand parcels in yourself or have a regular pickup."
 msgstr ""
 
-#: includes/SettingsPage.php:143
+#: includes/SettingsPage.php:145
 msgid "Parcels ready from"
 msgstr ""
 
-#: includes/SettingsPage.php:144
+#: includes/SettingsPage.php:146
 msgid "Collect by"
 msgstr ""
 
-#: includes/SettingsPage.php:149
+#: includes/SettingsPage.php:151
 msgid "Parcels"
 msgstr ""
 
-#: includes/SettingsPage.php:151
+#: includes/SettingsPage.php:153
 msgid "An order ships as one box, grown to fit its largest product, split into more boxes when it is heavier than the limit. Give your products weights and sizes for the best prices."
 msgstr ""
 
-#: includes/SettingsPage.php:153
+#: includes/SettingsPage.php:155
 msgid "Box length, cm"
 msgstr ""
 
-#: includes/SettingsPage.php:154
+#: includes/SettingsPage.php:156
 msgid "Box width, cm"
 msgstr ""
 
-#: includes/SettingsPage.php:155
+#: includes/SettingsPage.php:157
 msgid "Box height, cm"
 msgstr ""
 
-#: includes/SettingsPage.php:156
+#: includes/SettingsPage.php:158
 msgid "Packaging weight per box, kg"
 msgstr ""
 
-#: includes/SettingsPage.php:157
+#: includes/SettingsPage.php:159
 msgid "Weight of a product without one, kg"
 msgstr ""
 
-#: includes/SettingsPage.php:158
+#: includes/SettingsPage.php:160
 msgid "Heaviest box, kg"
 msgstr ""
 
-#: includes/SettingsPage.php:163
+#: includes/SettingsPage.php:165
 msgid "Behaviour"
 msgstr ""
 
-#: includes/SettingsPage.php:166
+#: includes/SettingsPage.php:168
 msgid "Wait for prices, seconds"
 msgstr ""
 
-#: includes/SettingsPage.php:166
+#: includes/SettingsPage.php:168
 msgid "How long checkout waits for the carriers. Most answer within 10 seconds."
 msgstr ""
 
-#: includes/SettingsPage.php:167
+#: includes/SettingsPage.php:169
 msgid "Delivered orders"
 msgstr ""
 
-#: includes/SettingsPage.php:167
+#: includes/SettingsPage.php:169
 msgid "Mark the order completed when the carrier delivers it"
 msgstr ""
 
-#: includes/SettingsPage.php:168
+#: includes/SettingsPage.php:170
 msgid "Debug log"
 msgstr ""
 
-#: includes/SettingsPage.php:168
+#: includes/SettingsPage.php:170
 msgid "Log price searches and bookings"
 msgstr ""
 
-#: includes/SettingsPage.php:168
+#: includes/SettingsPage.php:170
 msgid "In WooCommerce → Status → Logs, source \"logillo\". Errors are always logged."
 msgstr ""
 
-#: includes/SettingsPage.php:179
+#: includes/SettingsPage.php:181
 msgid "Test connection"
 msgstr ""
 
-#: includes/SettingsPage.php:184
+#: includes/SettingsPage.php:186
 msgid "Checking…"
 msgstr ""
 
-#: includes/SettingsPage.php:193
+#: includes/SettingsPage.php:195
 msgid "The check could not run."
 msgstr ""
 
-#: includes/SettingsPage.php:212
+#: includes/SettingsPage.php:214
 msgid "Paste the API key first."
 msgstr ""
 
-#: includes/SettingsPage.php:218
-#: includes/SettingsPage.php:243
+#: includes/SettingsPage.php:220
+#: includes/SettingsPage.php:245
 msgid "The key belongs to no company in Logillo."
 msgstr ""
 
 #. translators: 1: the company the key belongs to, 2: a Logillo region
-#: includes/SettingsPage.php:222
+#: includes/SettingsPage.php:224
 #, php-format
 msgid "Connected to %1$s in %2$s."
 msgstr ""
 
 #. translators: %s: a Logillo region
-#: includes/SettingsPage.php:226
+#: includes/SettingsPage.php:228
 #, php-format
 msgid "This key isn't accepted in %s. Check the region and the key."
 msgstr ""
 
 #. translators: %s: what Logillo answered
-#: includes/SettingsPage.php:229
+#: includes/SettingsPage.php:231
 #, php-format
 msgid "Logillo could not be reached: %s"
 msgstr ""
 
 #. translators: %s: the company the API key belongs to
-#: includes/SettingsPage.php:249
+#: includes/SettingsPage.php:251
 #, php-format
 msgid "Connected to Logillo as %s."
 msgstr ""
 
 #. translators: %s: what Logillo answered
-#: includes/SettingsPage.php:256
+#: includes/SettingsPage.php:258
 #, php-format
 msgid "Logillo did not accept the key: %s"
 msgstr ""
 
-#: includes/ShippingMethod.php:15
+#: includes/ShippingMethod.php:19
 msgid "Logillo courier"
 msgstr ""
 
-#: includes/ShippingMethod.php:16
+#: includes/ShippingMethod.php:20
 msgid "Delivery to the customer's address by a Logillo carrier, at Logillo's live price or at your own. Book the order with Logillo from the order page, print the carrier label and follow the delivery."
 msgstr ""
 
-#: includes/ShippingMethod.php:23
-#: includes/ShippingMethod.php:34
+#: includes/ShippingMethod.php:27
+#: includes/ShippingMethod.php:38
 msgid "Delivery"
 msgstr ""
 
-#: includes/ShippingMethod.php:31
-#: includes/TerminalMethod.php:55
+#: includes/ShippingMethod.php:35
+#: includes/TerminalMethod.php:59
 msgid "Name"
 msgstr ""
 
-#: includes/ShippingMethod.php:33
+#: includes/ShippingMethod.php:37
 msgid "Shown for a service whose carrier Logillo doesn't name to your account."
 msgstr ""
 
-#: includes/ShippingMethod.php:37
-#: includes/TerminalMethod.php:68
+#: includes/ShippingMethod.php:41
+#: includes/TerminalMethod.php:72
 msgid "Price"
 msgstr ""
 
-#: includes/ShippingMethod.php:41
+#: includes/ShippingMethod.php:45
 msgid "Logillo's live price, with your markup"
 msgstr ""
 
-#: includes/ShippingMethod.php:42
+#: includes/ShippingMethod.php:46
 msgid "A price you fix"
 msgstr ""
 
-#: includes/ShippingMethod.php:46
+#: includes/ShippingMethod.php:50
 msgid "Fixed price"
 msgstr ""
 
-#: includes/ShippingMethod.php:48
+#: includes/ShippingMethod.php:52
 msgid "With a fixed price, booking takes the cheapest courier service, or the cheapest of the speed below."
 msgstr ""
 
-#: includes/ShippingMethod.php:52
+#: includes/ShippingMethod.php:56
 msgid "Speed booked at a fixed price"
 msgstr ""
 
-#: includes/ShippingMethod.php:56
+#: includes/ShippingMethod.php:60
 msgid "Any — the cheapest"
 msgstr ""
 
-#: includes/ShippingMethod.php:57
+#: includes/ShippingMethod.php:61
 msgid "Economy"
 msgstr ""
 
-#: includes/ShippingMethod.php:58
+#: includes/ShippingMethod.php:62
 msgid "Standard"
 msgstr ""
 
-#: includes/ShippingMethod.php:59
+#: includes/ShippingMethod.php:63
 msgid "Express"
 msgstr ""
 
-#: includes/ShippingMethod.php:63
+#: includes/ShippingMethod.php:67
 msgid "Offer at live prices"
 msgstr ""
 
-#: includes/ShippingMethod.php:67
+#: includes/ShippingMethod.php:71
 msgid "The cheapest of each speed (economy, standard, express)"
 msgstr ""
 
-#: includes/ShippingMethod.php:68
+#: includes/ShippingMethod.php:72
 msgid "Only the cheapest"
 msgstr ""
 
-#: includes/ShippingMethod.php:69
+#: includes/ShippingMethod.php:73
 msgid "Every service"
 msgstr ""
 
-#: includes/ShippingMethod.php:73
+#: includes/ShippingMethod.php:77
 msgid "Markup, %"
 msgstr ""
 
-#: includes/ShippingMethod.php:75
+#: includes/ShippingMethod.php:79
 msgid "Added to Logillo's price, which excludes VAT."
 msgstr ""
 
-#: includes/ShippingMethod.php:79
+#: includes/ShippingMethod.php:83
 msgid "Markup, fixed amount"
 msgstr ""
 
-#: includes/ShippingMethod.php:84
+#: includes/ShippingMethod.php:88
 msgid "Round up to"
 msgstr ""
 
-#: includes/ShippingMethod.php:88
+#: includes/ShippingMethod.php:92
 msgid "No rounding"
 msgstr ""
 
-#: includes/ShippingMethod.php:95
-#: includes/TerminalMethod.php:73
+#: includes/ShippingMethod.php:99
+#: includes/TerminalMethod.php:77
 msgid "Free from"
 msgstr ""
 
-#: includes/ShippingMethod.php:97
+#: includes/ShippingMethod.php:101
 msgid "Cart subtotal from which the cheapest service is free. Blank: never."
 msgstr ""
 
-#: includes/ShippingMethod.php:101
+#: includes/ShippingMethod.php:105
 msgid "Price when Logillo has none"
 msgstr ""
 
-#: includes/ShippingMethod.php:103
-msgid "Offered when no price arrives in time. Blank: offer nothing."
-msgstr ""
-
 #: includes/ShippingMethod.php:107
-#: includes/TerminalMethod.php:79
-msgid "Tax status"
+msgid "Offered when no price arrives in time. Blank: offer nothing."
 msgstr ""
 
 #: includes/ShippingMethod.php:111
 #: includes/TerminalMethod.php:83
+msgid "Tax status"
+msgstr ""
+
+#: includes/ShippingMethod.php:115
+#: includes/TerminalMethod.php:87
 msgid "Taxable"
 msgstr ""
 
-#: includes/ShippingMethod.php:112
-#: includes/TerminalMethod.php:84
+#: includes/ShippingMethod.php:116
+#: includes/TerminalMethod.php:88
 msgctxt "Tax status"
 msgid "None"
 msgstr ""
 
 #. translators: 1: the zone's name for Logillo delivery, 2: a speed such as Economy
-#: includes/ShippingMethod.php:221
+#: includes/ShippingMethod.php:212
 #, php-format
 msgid "%1$s, %2$s"
 msgstr ""
 
 #. translators: %s: a date
-#: includes/ShippingMethod.php:237
+#: includes/ShippingMethod.php:230
 #, php-format
 msgid "delivery by %s"
 msgstr ""
 
 #. translators: %s: a number of days, or a range such as 2–3
-#: includes/ShippingMethod.php:250
+#: includes/ShippingMethod.php:237
 #, php-format
 msgid "%s business day"
 msgid_plural "%s business days"
@@ -735,7 +739,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: a number of days, or a range such as 2–3
-#: includes/ShippingMethod.php:253
+#: includes/ShippingMethod.php:240
 #, php-format
 msgid "%s day"
 msgid_plural "%s days"
@@ -743,7 +747,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: a number of hours, or a range such as 24–48
-#: includes/ShippingMethod.php:256
+#: includes/ShippingMethod.php:243
 #, php-format
 msgid "%s hour"
 msgid_plural "%s hours"
@@ -751,7 +755,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: includes/TerminalBlockIntegration.php:39
-#: includes/TerminalCheckout.php:140
+#: includes/TerminalCheckout.php:143
 msgid "Choose a parcel terminal"
 msgstr ""
 
@@ -773,59 +777,59 @@ msgstr ""
 msgid "%d more — keep typing to narrow the list."
 msgstr ""
 
-#: includes/TerminalCheckout.php:113
+#: includes/TerminalCheckout.php:116
 msgid "Choose a parcel terminal."
 msgstr ""
 
-#: includes/TerminalCheckout.php:116
+#: includes/TerminalCheckout.php:119
 msgid "This parcel terminal cannot take your order. Choose another one."
 msgstr ""
 
-#: includes/TerminalCheckout.php:218
+#: includes/TerminalCheckout.php:221
 msgid "A phone number is needed for delivery to a parcel terminal: the terminal sends its code to it."
 msgstr ""
 
-#: includes/TerminalCheckout.php:246
-#: includes/TerminalCheckout.php:254
-#: includes/TerminalCheckout.php:272
-#: includes/TerminalMethod.php:26
-#: includes/TerminalMethod.php:58
+#: includes/TerminalCheckout.php:249
+#: includes/TerminalCheckout.php:257
+#: includes/TerminalCheckout.php:277
+#: includes/TerminalMethod.php:30
+#: includes/TerminalMethod.php:62
 msgid "Parcel terminal"
 msgstr ""
 
-#: includes/TerminalCheckout.php:282
-#: includes/TerminalCheckout.php:289
-#: includes/TerminalCheckout.php:291
+#: includes/TerminalCheckout.php:287
+#: includes/TerminalCheckout.php:294
+#: includes/TerminalCheckout.php:296
 msgid "Parcel terminal:"
 msgstr ""
 
-#: includes/TerminalMethod.php:18
+#: includes/TerminalMethod.php:22
 msgid "Logillo parcel terminal"
 msgstr ""
 
-#: includes/TerminalMethod.php:19
+#: includes/TerminalMethod.php:23
 msgid "Delivery to a parcel terminal of one network, at a price you fix. The customer picks the terminal at checkout. Add one for each network you offer; the connection and collection address are under Shipping → Logillo."
 msgstr ""
 
-#: includes/TerminalMethod.php:34
+#: includes/TerminalMethod.php:38
 msgid "Choose a network"
 msgstr ""
 
 #. translators: %s: the network the method was set to
-#: includes/TerminalMethod.php:50
+#: includes/TerminalMethod.php:54
 #, php-format
 msgid "%s — no longer listed"
 msgstr ""
 
-#: includes/TerminalMethod.php:57
+#: includes/TerminalMethod.php:61
 msgid "What your customers see, such as \"Smartpost parcel terminal\"."
 msgstr ""
 
-#: includes/TerminalMethod.php:61
+#: includes/TerminalMethod.php:65
 msgid "Network"
 msgstr ""
 
-#: includes/TerminalMethod.php:75
+#: includes/TerminalMethod.php:79
 msgid "Cart subtotal from which this delivery is free. Blank: never."
 msgstr ""
 
@@ -851,75 +855,75 @@ msgstr ""
 msgid "%s: Logillo has not answered yet; save again to check."
 msgstr ""
 
-#: includes/Tracking.php:25
+#: includes/Tracking.php:26
 msgid "Waiting for the carrier"
 msgstr ""
 
-#: includes/Tracking.php:26
+#: includes/Tracking.php:27
 msgid "Sent to the carrier"
 msgstr ""
 
-#: includes/Tracking.php:27
+#: includes/Tracking.php:28
 msgid "Confirmed by the carrier"
 msgstr ""
 
-#: includes/Tracking.php:28
+#: includes/Tracking.php:29
 msgid "Pickup scheduled"
 msgstr ""
 
-#: includes/Tracking.php:29
+#: includes/Tracking.php:30
 msgid "Picked up"
 msgstr ""
 
-#: includes/Tracking.php:30
+#: includes/Tracking.php:31
 msgid "In transit"
 msgstr ""
 
-#: includes/Tracking.php:31
+#: includes/Tracking.php:32
 msgid "Out for delivery"
 msgstr ""
 
-#: includes/Tracking.php:32
+#: includes/Tracking.php:33
 msgid "Ready for pickup"
 msgstr ""
 
-#: includes/Tracking.php:33
+#: includes/Tracking.php:34
 msgid "Delivered"
 msgstr ""
 
-#: includes/Tracking.php:34
+#: includes/Tracking.php:35
 msgid "Returned"
 msgstr ""
 
-#: includes/Tracking.php:35
+#: includes/Tracking.php:36
 msgid "Cancelled"
 msgstr ""
 
-#: includes/Tracking.php:36
+#: includes/Tracking.php:37
 msgid "Refused by the carrier"
 msgstr ""
 
 #. translators: %s: the shipment's status, such as In transit
-#: includes/Tracking.php:107
+#: includes/Tracking.php:108
 #, php-format
 msgid "Logillo: %s."
 msgstr ""
 
-#: includes/Tracking.php:115
+#: includes/Tracking.php:116
 msgid "The carrier delivered the order."
 msgstr ""
 
-#: includes/Tracking.php:130
-#: includes/Tracking.php:133
-#: includes/Tracking.php:142
+#: includes/Tracking.php:131
+#: includes/Tracking.php:134
+#: includes/Tracking.php:143
 msgid "Track your parcel:"
 msgstr ""
 
-#: includes/Tracking.php:133
-#: includes/Tracking.php:142
+#: includes/Tracking.php:134
+#: includes/Tracking.php:143
 msgid "the carrier's tracking page"
 msgstr ""
 
-#: logillo-shipping.php:66
+#: logillo-shipping.php:57
 msgid "Logillo Shipping needs WooCommerce to be installed and active."
 msgstr ""

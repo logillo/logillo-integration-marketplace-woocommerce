@@ -24,21 +24,9 @@ define( 'LOGILLO_SHIPPING_VERSION', '0.4.0' );
 define( 'LOGILLO_SHIPPING_FILE', __FILE__ );
 define( 'LOGILLO_SHIPPING_DIR', plugin_dir_path( __FILE__ ) );
 
-// The plugin's classes in includes/; the shared Logillo library's in lib/,
-// a copy of logillo-library-php-marketplace's src/ (make lib).
-spl_autoload_register(
-	static function ( $class ) {
-		foreach ( array( 'Logillo\\Shipping\\' => 'includes/', 'Logillo\\Marketplace\\' => 'lib/' ) as $prefix => $folder ) {
-			if ( strpos( $class, $prefix ) === 0 ) {
-				$file = LOGILLO_SHIPPING_DIR . $folder . str_replace( '\\', '/', substr( $class, strlen( $prefix ) ) ) . '.php';
-				if ( is_readable( $file ) ) {
-					require $file;
-				}
-				return;
-			}
-		}
-	}
-);
+// The plugin's classes (includes/) and the shared Logillo library
+// (logillo/marketplace-core in vendor/), loaded by Composer's autoloader.
+require_once LOGILLO_SHIPPING_DIR . 'vendor/autoload.php';
 
 add_action(
 	'before_woocommerce_init',

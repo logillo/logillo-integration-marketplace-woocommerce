@@ -1,0 +1,58 @@
+{
+    "_readme": [
+        "This file locks the dependencies of your project to a known state",
+        "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
+        "This file is @generated automatically"
+    ],
+    "content-hash": "7e6c67c5cf29197d4e420aaea1bd6bad",
+    "packages": [
+        {
+            "name": "logillo/marketplace-core",
+            "version": "v0.1.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/logillo/logillo-library-php-marketplace.git",
+                "reference": "4524de4ce324cead6183f8847ebc7fe9ec353a45"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/logillo/logillo-library-php-marketplace/zipball/4524de4ce324cead6183f8847ebc7fe9ec353a45",
+                "reference": "4524de4ce324cead6183f8847ebc7fe9ec353a45",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=7.4"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Logillo\\Marketplace\\": "src/"
+                }
+            },
+            "license": [
+                "GPL-2.0-or-later"
+            ],
+            "description": "The shared, platform-free core of Logillo's marketplace plugins: the Logillo API, parcels, pricing, parcel terminals, network sync and updates.",
+            "homepage": "https://github.com/logillo/logillo-library-php-marketplace",
+            "support": {
+                "source": "https://github.com/logillo/logillo-library-php-marketplace/tree/v0.1.0",
+                "issues": "https://github.com/logillo/logillo-library-php-marketplace/issues"
+            },
+            "time": "2026-12-03T19:59:09+00:00"
+        }
+    ],
+    "packages-dev": [],
+    "aliases": [],
+    "minimum-stability": "stable",
+    "stability-flags": {},
+    "prefer-stable": false,
+    "prefer-lowest": false,
+    "platform": {
+        "php": ">=7.4"
+    },
+    "platform-dev": {},
+    "platform-overrides": {
+        "php": "7.4"
+    },
+    "plugin-api-version": "2.6.0"
+}

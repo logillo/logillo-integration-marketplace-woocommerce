@@ -1,6 +1,6 @@
 <?php
 /**
- * End-to-end check against the mock API (dev/mock-api.php), run inside a
+ * End-to-end check against the mock API (the library's dev/mock-api.php), run inside a
  * WordPress with WooCommerce and this plugin active:
  *   wp eval-file dev/smoke.php
  * Prices a cart through a shipping zone, books an order on the chosen quote,
@@ -22,7 +22,7 @@ $check    = static function ( $name, $ok, $detail = '' ) use ( &$failures ) {
 	WP_CLI::log( ( $ok ? 'ok   ' : 'FAIL ' ) . $name . ( '' === $detail ? '' : ' — ' . $detail ) );
 };
 
-// Where dev/mock-api.php listens, as seen from this WordPress.
+// Where the mock API listens, as seen from this WordPress.
 $mock = getenv( 'LOGILLO_MOCK' ) ? getenv( 'LOGILLO_MOCK' ) : 'http://wordpress:9099';
 $shown_regions = Logillo\Shipping\Regions::options();
 // The plugin's addresses point at the mock, as a test site's wp-config.php does.

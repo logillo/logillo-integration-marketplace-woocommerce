@@ -1,0 +1,22 @@
+{
+    "name": "logillo/woocommerce-shipping",
+    "description": "Logillo Shipping for WooCommerce.",
+    "type": "wordpress-plugin",
+    "license": "GPL-2.0-or-later",
+    "require": {
+        "php": ">=7.4",
+        "logillo/marketplace-core": "^0.1"
+    },
+    "repositories": [
+        { "type": "vcs", "url": "https://github.com/logillo/logillo-library-php-marketplace" }
+    ],
+    "autoload": {
+        "psr-4": {
+            "Logillo\\Shipping\\": "includes/"
+        }
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "platform": { "php": "7.4" }
+    }
+}

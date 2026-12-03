@@ -1,0 +1,10 @@
+# Proposes a pull request when the shared library logillo/marketplace-core
+# has a new release; merge it after the smoke test passes.
+version: 2
+updates:
+  - package-ecosystem: composer
+    directory: /plugin
+    schedule:
+      interval: weekly
+    allow:
+      - dependency-name: logillo/marketplace-core
