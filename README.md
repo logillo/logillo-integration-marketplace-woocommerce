@@ -48,10 +48,11 @@ when the library is released.
   price, switched off. Options are never changed, switched or removed. The
   page drives the sync one check per request (no background job), shows the
   progress, and at the end a table of zone, network and result: added,
-  already there, not delivered, no answer. It runs by itself once, after the
-  settings are saved with a key of another company (the first key too); a
-  sync left unfinished goes on when the page opens again, and other admin
-  pages show a notice meanwhile. State: the option `logillo_network_sync`.
+  already there, not delivered, refused (with Logillo's reason), no answer.
+  It can run only once the setup's first two steps are done, and runs by
+  itself when they are (and when a key of another company is saved); a sync
+  left unfinished goes on when the page opens again, and other admin pages
+  show a notice meanwhile. State: the option `logillo_network_sync`.
 
   Each states its name, a free-from amount and whether it is taxable.
 * **Terminals at checkout.** Under a chosen parcel terminal option, the
@@ -69,9 +70,22 @@ when the library is released.
 * **Settings** (WooCommerce → Settings → Shipping → Logillo, `SettingsPage.php`,
   section `logillo-settings` — a section named after the courier's id
   `logillo` would be saved as the courier's own settings; every field is
-  stored in the option `woocommerce_logillo_settings`): the region and
-  the API key — "Test connection" checks the pair before saving, and saving
-  connects and names the company. Each region's API and terminal list
+  stored in the option `woocommerce_logillo_settings`), laid out as the shop
+  sets up (`Setup.php`): a **Setup** checklist on top — connected; collection
+  address complete, or which fields are missing, each linking to its field;
+  shipping options added and how many are switched on — then Connection, and
+  only once Logillo accepts the key, Collection (country first; company,
+  contact, phone, street, postcode, city and country required, the library's
+  `SettingsRules::REQUIRED`), Shipping options (Sync networks, disabled
+  until the address is complete), Parcels and Behaviour. Saving checks every
+  value (the library's `SettingsRules`, the postcode by WooCommerce's format
+  for the country, field by field in the page's order through
+  `woocommerce_admin_settings_sanitize_option_…`): one that fails is not
+  saved, the page lists it and marks the field with why. Until connected
+  with a complete address the plugin offers nothing at checkout and the
+  order box says what is missing instead of offering to book. The region and
+  the API key: "Test connection" checks the pair before saving, and saving
+  a changed key connects and names the company. Each region's API and terminal list
   addresses come with the plugin (`Regions.php`), so an update can move them; the collection place and
   contact, blank address fields taking the store address; the days to
   prepare an order, the same-day cut-off, courier pickups and their window;
@@ -115,10 +129,11 @@ when the library is released.
 2. Invite the shop's admin.
 3. The admin creates an integration under Company → Integrations with the
    role `external.logistician`, and issues its API key.
-4. The shop uploads the zip (Plugins → Add New → Upload Plugin), pastes the
-   key under WooCommerce → Settings → Shipping → Logillo, checks the
-   collection address and phone, adds "Logillo" to its shipping zones, and
-   gives its products weights and sizes.
+4. The shop uploads the zip (Plugins → Add New → Upload Plugin), and under
+   WooCommerce → Settings → Shipping → Logillo follows the checklist: pastes
+   the key and saves, fills in the collection address and saves — the sync
+   then adds the options to its zones, switched off — prices and switches
+   them on, and gives its products weights and sizes.
 
 ## Build
 

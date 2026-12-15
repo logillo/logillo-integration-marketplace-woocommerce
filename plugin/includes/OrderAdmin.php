@@ -32,6 +32,14 @@ final class OrderAdmin {
 		if ( ! $order ) {
 			return;
 		}
+		if ( ! Booking::is_booked( $order ) && Setup::todo() ) {
+			echo '<p>' . esc_html__( 'Finish setting up Logillo to book orders:', 'logillo-shipping' ) . '</p><ul>';
+			foreach ( Setup::todo() as $step ) {
+				echo '<li>' . esc_html( $step ) . '</li>';
+			}
+			echo '</ul><p><a class="button" href="' . esc_url( SettingsPage::url() ) . '">' . esc_html__( 'Logillo settings', 'logillo-shipping' ) . '</a></p>';
+			return;
+		}
 		if ( ! Booking::is_booked( $order ) ) {
 			$chosen = Booking::chosen_quote( $order );
 			if ( $chosen ) {

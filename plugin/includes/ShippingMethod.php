@@ -121,7 +121,8 @@ class ShippingMethod extends \WC_Shipping_Method {
 
 	public function calculate_shipping( $package = array() ) {
 		$settings = Settings::get();
-		if ( '' === $settings['party_id'] || '' === trim( $settings['api_key'] ) ) {
+		// Nothing at checkout until the shop is connected with a complete collection address.
+		if ( ! Setup::ready() ) {
 			return;
 		}
 		if ( 'fixed' === $this->get_option( 'price_mode', 'live' ) ) {

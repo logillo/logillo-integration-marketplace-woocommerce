@@ -103,7 +103,7 @@ class TerminalMethod extends \WC_Shipping_Method {
 		$key      = (string) $this->get_option( 'network', '' );
 		$cost     = trim( (string) $this->get_option( 'cost', '' ) );
 		$country  = isset( $package['destination']['country'] ) ? strtoupper( (string) $package['destination']['country'] ) : '';
-		if ( '' === $settings['party_id'] || '' === $key || '' === $cost || '' === $country ) {
+		if ( ! Setup::ready() || '' === $key || '' === $cost || '' === $country ) {
 			return;
 		}
 		// Offered only where the network has a terminal that takes the parcels.
@@ -130,21 +130,23 @@ class TerminalMethod extends \WC_Shipping_Method {
 	/**
 	 * Whether the shop's contract delivers to the network in the country:
 	 * one parcel of the shop's default box priced to the network's first
-	 * terminal there, always asking Logillo. SyncPlan::AVAILABLE,
-	 * UNAVAILABLE, or NO_ANSWER when Logillo could not be reached or did not
+	 * terminal there, always asking Logillo. Returns the finding —
+	 * SyncPlan::AVAILABLE, UNAVAILABLE, REFUSED (with Logillo's reason, the
+	 * second value), or NO_ANSWER when Logillo could not be reached or did not
 	 * answer in time.
 	 */
 	public static function check_network( $country, $key ) {
 		$settings = Settings::get();
 		$points   = Terminals::points( $country, $key );
 		if ( ! $points ) {
-			return SyncPlan::UNAVAILABLE;
+			return array( SyncPlan::UNAVAILABLE, '' );
 		}
 		$request = Quoter::request_for_default_parcel( $settings, (string) $points[0]['placeId'] );
 		if ( ! $request ) {
-			return SyncPlan::NO_ANSWER;
+			return array( SyncPlan::UNAVAILABLE, '' );
 		}
-		return TerminalCheck::finding( TerminalCheck::run( Quoter::search(), $request, (string) $points[0]['id'], get_woocommerce_currency(), max( 3, (int) $settings['quote_timeout'] ), false ) );
+		$check = TerminalCheck::run( Quoter::search(), $request, (string) $points[0]['id'], get_woocommerce_currency(), max( 3, (int) $settings['quote_timeout'] ), false );
+		return array( TerminalCheck::finding( $check ), TerminalCheck::reason( $check ) );
 	}
 
 	/** Checks the network in each country of the zone and keeps what Logillo answered on the option. */
@@ -161,7 +163,7 @@ class TerminalMethod extends \WC_Shipping_Method {
 		$found = array();
 		foreach ( $countries as $country ) {
 			if ( Terminals::points( $country, $key ) ) {
-				$found[ $country ] = self::check_network( $country, $key );
+				$found[ $country ] = self::check_network( $country, $key )[0];
 			}
 		}
 		self::keep_checks( $this->get_instance_option_key(), $found );
@@ -176,7 +178,7 @@ class TerminalMethod extends \WC_Shipping_Method {
 		$settings = is_array( $settings ) ? $settings : array();
 		$records  = ContractCheck::records( isset( $settings['contract'] ) ? $settings['contract'] : array() );
 		foreach ( $found as $country => $status ) {
-			$check               = SyncPlan::NO_ANSWER === $status ? array( 'status' => TerminalCheck::PENDING, 'error' => true ) : array( 'status' => $status );
+			$check               = in_array( $status, array( SyncPlan::NO_ANSWER, SyncPlan::REFUSED ), true ) ? array( 'status' => TerminalCheck::PENDING, 'error' => true ) : array( 'status' => $status );
 			$records[ $country ] = ContractCheck::after( isset( $records[ $country ] ) ? $records[ $country ] : null, $check, time() );
 		}
 		$settings['contract'] = $records;

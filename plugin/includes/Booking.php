@@ -71,8 +71,10 @@ final class Booking {
 			return array( 'bookingNumber' => (string) $order->get_meta( self::BOOKING_NUMBER ) );
 		}
 		$settings = Settings::get();
-		if ( '' === $settings['party_id'] ) {
-			throw new \RuntimeException( __( 'Connect Logillo first: WooCommerce → Settings → Shipping → Logillo.', 'logillo-shipping' ) );
+		$todo     = Setup::todo();
+		if ( $todo ) {
+			/* translators: %s: what is left to set up */
+			throw new \RuntimeException( sprintf( __( 'Finish setting up Logillo first (WooCommerce → Settings → Shipping → Logillo): %s', 'logillo-shipping' ), implode( ' ', $todo ) ) );
 		}
 
 		$quote = self::quote_to_book( $order, $settings );

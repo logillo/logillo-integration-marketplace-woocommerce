@@ -76,6 +76,19 @@ $after_save = get_option( Settings::OPTION );
 $check( 'saving the section changes its fields and keeps the connection and the key', 'Tartu' === $after_save['pickup_city'] && $settings['party_id'] === $after_save['party_id'] && 'test-key' === $after_save['api_key'] && ! isset( $after_save['logillo_test'] ), wp_json_encode( array_diff_key( $after_save, array( 'api_key' => 1 ) ) ) );
 Settings::update( array( 'pickup_city' => $settings['pickup_city'] ) );
 
+// A value that breaks its rule is not saved; the rest is.
+$bad = array( 'pickup_phone' => 'call me', 'pickup_to' => '08:00', 'pickup_city' => 'Tartu' ) + $posted;
+WC_Admin_Settings::save_fields( $fields, array( Settings::OPTION => $bad ) );
+$after_bad = get_option( Settings::OPTION );
+$check( 'a phone that is none and a collect-by before ready-from are not saved; the rest is', $settings['pickup_phone'] === $after_bad['pickup_phone'] && $settings['pickup_to'] === $after_bad['pickup_to'] && 'Tartu' === $after_bad['pickup_city'], wp_json_encode( array( $after_bad['pickup_phone'], $after_bad['pickup_to'], $after_bad['pickup_city'] ) ) );
+Settings::update( array( 'pickup_city' => $settings['pickup_city'] ) );
+
+// Until the collection address is complete, Logillo is not offered and orders do not book.
+Settings::update( array( 'pickup_contact_name' => '' ) );
+$check( 'a blank contact person leaves the setup unfinished, and says so', ! Logillo\Shipping\Setup::ready() && 1 === count( Logillo\Shipping\Setup::todo() ) && false !== strpos( Logillo\Shipping\Setup::todo()[0], 'Contact person' ) );
+Settings::update( array( 'pickup_contact_name' => $settings['pickup_contact_name'] ) );
+$check( 'the full collection address finishes the setup', Logillo\Shipping\Setup::ready() );
+
 $product = new WC_Product_Simple();
 $product->set_name( 'Logillo smoke test mug' );
 $product->set_regular_price( '12.00' );

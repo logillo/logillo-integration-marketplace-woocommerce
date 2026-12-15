@@ -1,6 +1,7 @@
 <?php
 namespace Logillo\Shipping;
 
+use Logillo\Marketplace\PriceRequest;
 use Logillo\Marketplace\SyncPlan;
 
 defined( 'ABSPATH' ) || exit;
@@ -37,8 +38,16 @@ final class NetworkSync {
 		return is_array( $state ) ? $state : array();
 	}
 
-	/** Plans a new sync of every zone; the page then runs it. */
+	/**
+	 * Plans a new sync of every zone; the page then runs it. Without a full
+	 * collection address every check would be refused, so the sync waits for
+	 * one.
+	 */
 	public static function start() {
+		if ( PriceRequest::missing_pickup( Settings::get() ) ) {
+			update_option( self::STATE, array( 'status' => 'blank', 'started' => time(), 'finished' => 0, 'tasks' => array() ), false );
+			return;
+		}
 		$networks = array();
 		$zones    = array();
 		foreach ( class_exists( 'WC_Shipping_Zones' ) ? \WC_Shipping_Zones::get_zones() : array() as $zone ) {
@@ -90,7 +99,8 @@ final class NetworkSync {
 			if ( 'courier' === $task['kind'] ) {
 				$task = self::create_courier( $task );
 			} else {
-				$task = SyncPlan::advance( $task, TerminalMethod::check_network( $task['countries'][ $task['next'] ], $task['key'] ) );
+				list( $found, $reason ) = TerminalMethod::check_network( $task['countries'][ $task['next'] ], $task['key'] );
+				$task                   = SyncPlan::advance( $task, $found, $reason );
 				if ( 'deliver' === $task['outcome'] ) {
 					$task = self::create( $task );
 				}
@@ -115,7 +125,7 @@ final class NetworkSync {
 		$zone        = new \WC_Shipping_Zone( $task['zone_id'] );
 		$instance_id = (int) $zone->add_shipping_method( TerminalMethod::ID );
 		if ( ! $instance_id ) {
-			$task['outcome'] = SyncPlan::NO_ANSWER;
+			$task['outcome'] = 'not_added';
 			return $task;
 		}
 		$option = 'woocommerce_' . TerminalMethod::ID . '_' . $instance_id . '_settings';
@@ -151,7 +161,7 @@ final class NetworkSync {
 		$zone        = new \WC_Shipping_Zone( $task['zone_id'] );
 		$instance_id = (int) $zone->add_shipping_method( Plugin::METHOD_ID );
 		if ( ! $instance_id ) {
-			$task['outcome'] = SyncPlan::NO_ANSWER;
+			$task['outcome'] = 'not_added';
 			return $task;
 		}
 		$settings = array();
@@ -263,11 +273,15 @@ final class NetworkSync {
 		<tr valign="top">
 			<th scope="row" class="titledesc"><?php echo esc_html( $field['title'] ); ?></th>
 			<td class="forminp">
-				<button type="button" class="button" id="logillo-sync"><?php esc_html_e( 'Sync networks', 'logillo-shipping' ); ?></button>
+				<button type="button" class="button" id="logillo-sync"<?php disabled( ! Setup::ready() ); ?>><?php esc_html_e( 'Sync networks', 'logillo-shipping' ); ?></button>
 				<p class="description"><?php esc_html_e( 'Adds a courier option to each zone without one, and a parcel terminal option for each network your Logillo contract delivers to, at the default price — switched off, for you to review. Options you have are never changed.', 'logillo-shipping' ); ?></p>
 				<p id="logillo-sync-status"><strong>
 				<?php
-				if ( $payload['running'] ) {
+				if ( ! Setup::ready() ) {
+					esc_html_e( 'Sync networks opens once the collection address is complete.', 'logillo-shipping' );
+				} elseif ( 'blank' === ( $state['status'] ?? '' ) ) {
+					esc_html_e( 'Fill in the collection address first — street, city, postcode and country code under Collection — and save; then sync.', 'logillo-shipping' );
+				} elseif ( $payload['running'] ) {
 					echo esc_html( $payload['text'] );
 				} elseif ( ! empty( $state['finished'] ) ) {
 					/* translators: %s: when the last sync finished */
@@ -358,6 +372,11 @@ final class NetworkSync {
 				return esc_html__( 'The zone has an option for it already.', 'logillo-shipping' );
 			case SyncPlan::UNAVAILABLE:
 				return esc_html__( 'Your Logillo contract does not deliver to it. Ask Logillo to add it.', 'logillo-shipping' );
+			case SyncPlan::REFUSED:
+				/* translators: %s: what Logillo answered */
+				return esc_html( sprintf( __( 'Logillo refused the check: %s', 'logillo-shipping' ), isset( $task['reason'] ) ? $task['reason'] : '' ) );
+			case 'not_added':
+				return esc_html__( 'WooCommerce did not add the option. Sync again.', 'logillo-shipping' );
 			default:
 				return esc_html__( 'Logillo did not answer. Sync again later.', 'logillo-shipping' );
 		}
