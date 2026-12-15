@@ -113,12 +113,25 @@
 			}
 		} );
 		var words = query.toLowerCase().split( /\s+/ ).filter( Boolean );
-		var matches = points.filter( function ( point ) {
+		var found = points.filter( function ( point ) {
 			var text = describe( point ).toLowerCase();
 			return words.every( function ( word ) {
 				return text.indexOf( word ) !== -1;
 			} );
 		} );
+		// Terminals in a town the search names come first: "Tallinn" lists
+		// Tallinn's before those on a Tallinna street elsewhere.
+		var inTown = found.filter( function ( point ) {
+			var city = String( point.city || '' ).toLowerCase();
+			return words.some( function ( word ) {
+				return city.indexOf( word ) === 0;
+			} );
+		} );
+		var matches = inTown.concat(
+			found.filter( function ( point ) {
+				return inTown.indexOf( point ) === -1;
+			} )
+		);
 		var shown = matches.slice( 0, SHOWN );
 		var cities = [];
 		var byCity = {};

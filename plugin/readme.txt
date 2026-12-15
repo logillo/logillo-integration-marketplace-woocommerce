@@ -4,7 +4,7 @@ Tags: shipping, shipping rates, labels, tracking, courier
 Requires at least: 6.2
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 0.5.0
+Stable tag: 0.5.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -49,6 +49,9 @@ A quote holds for 24 hours and for the collection date it was given. When it no 
 WordPress shows "Update available" on the Plugins screen when Logillo releases a new version; update from there, or turn on auto-updates for the plugin.
 
 == Changelog ==
+
+= 0.5.1 =
+* A search for a town lists that town's parcel terminals first, before terminals on a street named after it elsewhere.
 
 = 0.5.0 =
 * The settings page follows the setup: a checklist on top shows what is done and what is left, and each step opens after the one before — the connection, then the collection address, then the shipping options.
