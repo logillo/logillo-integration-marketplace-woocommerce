@@ -26,6 +26,9 @@ if [ "${E2E_HPOS}" = "yes" ]; then
 else
 	wp wc hpos disable 2>/dev/null || wp option update woocommerce_custom_orders_table_enabled no
 fi
+# WooCommerce sends the first admin page after its activation to its setup
+# wizard; WP-CLI stops quietly at that redirect. The shop skips the wizard.
+wp transient delete _wc_activation_redirect > /dev/null 2>&1 || true
 wp option update woocommerce_coming_soon no
 wp option update woocommerce_store_address "Example street 1"
 wp option update woocommerce_store_city "Tallinn"
@@ -44,8 +47,7 @@ wp wc shipping_zone_location update "${ZONE}" --user=admin --body='[{"code":"EE"
 	wp eval "\$z = new WC_Shipping_Zone( ${ZONE} ); \$z->add_location( 'EE', 'country' ); \$z->save();"
 
 PLUGIN=$(ls -t /dist/logillo-shipping-*.zip | head -1)
-ls -l "${PLUGIN}"
-wp plugin install "${PLUGIN}" --activate --debug=bootstrap 2>&1 | tail -40 || true
+wp plugin install "${PLUGIN}" --activate
 wp plugin list --fields=name,status,version
 wp plugin is-active logillo-shipping || { echo "e2e: the plugin is not active" >&2; exit 1; }
 echo "e2e shop ready: http://localhost:${E2E_PORT} with $(basename "${PLUGIN}")"
