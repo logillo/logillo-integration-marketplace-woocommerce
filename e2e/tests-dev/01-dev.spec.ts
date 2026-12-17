@@ -27,6 +27,9 @@ test('the shop connects to dev as the test company and syncs its networks', asyn
 
   await page.getByLabel('Contact person').fill('Example Person');
   await page.getByLabel('Contact phone').fill('+372 5555 5555');
+  // The plugin's own log of price searches and bookings, which the workflow
+  // prints when a test fails.
+  await page.getByLabel('Log price searches and bookings').check();
   await page.getByRole('button', { name: 'Save changes' }).click();
   await expect(page.locator('#logillo-sync-status')).toContainText('Last synced', { timeout: 120_000 });
   await page.reload();
@@ -52,7 +55,10 @@ test('checkout shows dev\'s live courier prices, and a terminal order is placed'
   await settled(page);
   // Live prices from dev: one or more courier options, each with a price.
   const courier = page.getByRole('radio', { name: /^(?!.*parcel terminal).*€\d/ });
-  await expect(courier.first()).toBeVisible({ timeout: 60_000 });
+  await expect(courier.first()).toBeVisible({ timeout: 60_000 }).catch(async (error) => {
+    await page.screenshot({ path: test.info().outputPath('checkout-full.png'), fullPage: true });
+    throw error;
+  });
 
   await page.getByRole('radio', { name: /Demo .* parcel terminal/ }).first().check();
   await settled(page);

@@ -8,7 +8,8 @@ export default defineConfig({
   fullyParallel: false,
   workers: 1,
   retries: 0,
-  timeout: 90_000,
+  // Logillo's development API prices and syncs slower than the stand-in.
+  timeout: process.env.E2E_SUITE === 'dev' ? 300_000 : 90_000,
   expect: { timeout: 15_000 },
   // The dev suite types a real API key: no trace or HTML report keeps it.
   reporter: process.env.CI && process.env.E2E_SUITE !== 'dev' ? [['list'], ['html', { open: 'never' }]] : 'list',
