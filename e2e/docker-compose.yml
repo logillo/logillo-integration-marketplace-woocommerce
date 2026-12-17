@@ -52,6 +52,7 @@ services:
         define( 'AUTOMATIC_UPDATER_DISABLED', true );
     volumes:
       - wp:/var/www/html
+      - ./php.ini:/usr/local/etc/php/conf.d/e2e.ini:ro
 
   # One-shot: WP-CLI for setup and for tests' checks.
   cli:
@@ -66,12 +67,11 @@ services:
       E2E_HPOS: ${E2E_HPOS:-yes}
       E2E_WC_VERSION: ${E2E_WC_VERSION:-latest}
       E2E_ADMIN_PASSWORD: e2e-admin-password
-      # WooCommerce's commands need more than PHP's default 128 MB.
-      WP_CLI_PHP_ARGS: -d memory_limit=512M
       WP_CLI_CACHE_DIR: /tmp/wp-cli-cache
     volumes:
       - wp:/var/www/html
       - ./setup.sh:/setup.sh:ro
+      - ./php.ini:/usr/local/etc/php/conf.d/e2e.ini:ro
       - ../dist:/dist:ro
     profiles: ["tools"]
 
