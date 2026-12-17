@@ -43,11 +43,12 @@ services:
     environment:
       <<: *db-env
       # The plugin's test switches: the development region, and every
-      # Logillo address pointed at the stand-in.
+      # Logillo address pointed at the stand-in. E2E_API_BASE and
+      # E2E_LISTS_BASE set empty leave the region's own (the dev suite).
       WORDPRESS_CONFIG_EXTRA: |
         define( 'LOGILLO_SHIPPING_DEV', true );
-        define( 'LOGILLO_SHIPPING_API_BASE', 'http://mock:9099/api/v1' );
-        define( 'LOGILLO_SHIPPING_LISTS_BASE', 'http://mock:9099/lists/v1/' );
+        define( 'LOGILLO_SHIPPING_API_BASE', '${E2E_API_BASE-http://mock:9099/api/v1}' );
+        define( 'LOGILLO_SHIPPING_LISTS_BASE', '${E2E_LISTS_BASE-http://mock:9099/lists/v1/}' );
         define( 'LOGILLO_SHIPPING_UPDATE_URL', 'http://mock:9099/update.json' );
         define( 'AUTOMATIC_UPDATER_DISABLED', true );
     volumes:

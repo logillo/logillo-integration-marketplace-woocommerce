@@ -1,0 +1,69 @@
+# End-to-end against Logillo's development API, nightly and on demand: a
+# fresh shop with the plugin from its zip, connected as the dev test company
+# "Plugin E2E OÜ (dev test)" (demo carrier only), books one parcel terminal
+# order. Catches the plugin and the real API drifting apart, which the
+# stand-in cannot. The key is the repository secret LOGILLO_DEV_API_KEY;
+# without it the run skips itself. See e2e/tests-dev/.
+name: End-to-end against dev
+
+on:
+  schedule:
+    - cron: "0 2 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: e2e-dev
+  cancel-in-progress: false
+
+jobs:
+  e2e-dev:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      LOGILLO_DEV_API_KEY: ${{ secrets.LOGILLO_DEV_API_KEY }}
+    steps:
+      - name: No key, no run
+        if: env.LOGILLO_DEV_API_KEY == ''
+        run: echo "::warning::LOGILLO_DEV_API_KEY is not set; skipping the dev suite."
+      - uses: actions/checkout@v4
+        if: env.LOGILLO_DEV_API_KEY != ''
+      - uses: shivammathur/setup-php@v2
+        if: env.LOGILLO_DEV_API_KEY != ''
+        with:
+          php-version: "8.3"
+          tools: composer
+      - uses: actions/setup-node@v4
+        if: env.LOGILLO_DEV_API_KEY != ''
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: e2e/package-lock.json
+      - name: The stand-in API (for the update file only)
+        if: env.LOGILLO_DEV_API_KEY != ''
+        run: |
+          version=$(php -r '$l = json_decode(file_get_contents("plugin/composer.lock"), true); foreach ($l["packages"] as $p) { if ("logillo/marketplace-core" === $p["name"]) { echo $p["version"]; } }')
+          mkdir -p e2e/.mock
+          curl -fsSL "https://raw.githubusercontent.com/logillo/logillo-library-php-marketplace/${version}/dev/mock-api.php" -o e2e/.mock/mock-api.php
+      - name: The plugin zip
+        if: env.LOGILLO_DEV_API_KEY != ''
+        run: make zip
+      - name: Playwright
+        if: env.LOGILLO_DEV_API_KEY != ''
+        working-directory: e2e
+        run: npm ci && npx playwright install --with-deps chromium
+      - name: Tests against dev
+        if: env.LOGILLO_DEV_API_KEY != ''
+        env:
+          E2E_SUITE: dev
+          E2E_API_BASE: ""
+          E2E_LISTS_BASE: ""
+          MOCK: /nonexistent
+        run: e2e/run.sh
+      - name: What the browser saw
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-dev
+          # Screenshots, videos and page snapshots only: no trace records the key.
+          path: e2e/test-results/
+          retention-days: 14
