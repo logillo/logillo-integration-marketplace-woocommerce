@@ -43,9 +43,16 @@ test('the merchant switches on the courier and a demo terminal network', async (
   await expect(rows.filter({ hasText: 'Courier' })).toHaveCount(1);
   const terminal = rows.filter({ hasText: /Demo .* parcel terminal/ }).first();
   await expect(terminal).toBeVisible();
+  const terminalTitle = (await terminal.locator('.wc-shipping-zone-method-title').innerText()).trim();
   for (const row of [rows.filter({ hasText: 'Courier' }), terminal]) {
     await row.locator('.woocommerce-input-toggle').click();
     await expect(row.locator('.woocommerce-input-toggle--enabled')).toBeVisible();
+  }
+  await page.getByRole('button', { name: 'Save changes' }).click();
+  await page.waitForLoadState('networkidle');
+  await page.reload();
+  for (const title of ['Courier', terminalTitle]) {
+    await expect(rows.filter({ hasText: title }).first().locator('.woocommerce-input-toggle--enabled')).toBeVisible();
   }
 });
 

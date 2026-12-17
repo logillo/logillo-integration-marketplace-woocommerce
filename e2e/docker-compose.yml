@@ -3,6 +3,17 @@
 # Test values only, made for this shop. Started by `make e2e`.
 name: logillo-woo-e2e
 
+# The plugin's test switches, for the web and the WP-CLI side alike: the
+# development region, and every Logillo address pointed at the stand-in.
+# E2E_API_BASE and E2E_LISTS_BASE set empty leave the region's own (the dev
+# suite).
+x-config: &config |
+  define( 'LOGILLO_SHIPPING_DEV', true );
+  define( 'LOGILLO_SHIPPING_API_BASE', '${E2E_API_BASE-http://mock:9099/api/v1}' );
+  define( 'LOGILLO_SHIPPING_LISTS_BASE', '${E2E_LISTS_BASE-http://mock:9099/lists/v1/}' );
+  define( 'LOGILLO_SHIPPING_UPDATE_URL', 'http://mock:9099/update.json' );
+  define( 'AUTOMATIC_UPDATER_DISABLED', true );
+
 x-db: &db-env
   WORDPRESS_DB_HOST: db
   WORDPRESS_DB_USER: wordpress
@@ -42,15 +53,7 @@ services:
       - "${E2E_PORT:-8091}:80"
     environment:
       <<: *db-env
-      # The plugin's test switches: the development region, and every
-      # Logillo address pointed at the stand-in. E2E_API_BASE and
-      # E2E_LISTS_BASE set empty leave the region's own (the dev suite).
-      WORDPRESS_CONFIG_EXTRA: |
-        define( 'LOGILLO_SHIPPING_DEV', true );
-        define( 'LOGILLO_SHIPPING_API_BASE', '${E2E_API_BASE-http://mock:9099/api/v1}' );
-        define( 'LOGILLO_SHIPPING_LISTS_BASE', '${E2E_LISTS_BASE-http://mock:9099/lists/v1/}' );
-        define( 'LOGILLO_SHIPPING_UPDATE_URL', 'http://mock:9099/update.json' );
-        define( 'AUTOMATIC_UPDATER_DISABLED', true );
+      WORDPRESS_CONFIG_EXTRA: *config
     volumes:
       - wp:/var/www/html
       - ./php.ini:/usr/local/etc/php/conf.d/e2e.ini:ro
@@ -69,6 +72,7 @@ services:
       E2E_WC_VERSION: ${E2E_WC_VERSION:-latest}
       E2E_ADMIN_PASSWORD: e2e-admin-password
       WP_CLI_CACHE_DIR: /tmp/wp-cli-cache
+      WORDPRESS_CONFIG_EXTRA: *config
     volumes:
       - wp:/var/www/html
       - ./setup.sh:/setup.sh:ro
