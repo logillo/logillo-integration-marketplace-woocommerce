@@ -1,4 +1,4 @@
-.PHONY: help test lint deps i18n zip release
+.PHONY: help test lint deps i18n zip e2e release
 
 # The release version is the plugin header's.
 VERSION := $(shell sed -n 's/^ \* Version: *//p' plugin/logillo-shipping.php)
@@ -38,6 +38,10 @@ zip: deps lint test ## dist/logillo-shipping-<version>.zip, the file a shop uplo
 	cd dist && zip -qr logillo-shipping-$(VERSION).zip logillo-shipping -x '*.DS_Store'
 	rm -rf dist/logillo-shipping
 	@echo "dist/logillo-shipping-$(VERSION).zip"
+
+e2e: zip ## End-to-end tests in a real browser on a fresh shop, against the stand-in API (e2e/run.sh)
+	cd e2e && npm ci --silent && npx playwright install chromium > /dev/null
+	MOCK=$(abspath $(MOCK)) e2e/run.sh
 
 release: zip ## Publish v<version> on GitHub: the zip and update.json, which shops' WordPress reads
 	@php dev/release.php check

@@ -188,6 +188,22 @@ make test   # units, parcels, collection dates, rate selection — no WordPress
 make lint
 ```
 
+End to end in a real browser (Playwright, `e2e/`): a fresh WordPress + WooCommerce with the plugin
+installed from its zip, beside the library's stand-in API, driven as a
+merchant and a customer would — connect, set up, sync, switch the options on in the zone, check out
+with a parcel terminal picked by mouse, book, label, status, refusals and the
+bulk action. Every push runs it on GitHub Actions (HPOS on PHP 8.3, the posts store on PHP 7.4); a failed run
+keeps the screenshots, video and trace as an artifact.
+
+```sh
+make e2e                     # a fresh shop each run (Docker, Node)
+AGAIN=1 KEEP=1 e2e/run.sh    # while writing tests: from the last run's snapshot, shop left up
+```
+
+The stand-in answers what a test scripts (`POST /__script`, see the library's
+`dev/mock-api.php`), so each refusal path is tested, not just bookings that
+work.
+
 End to end, in a WordPress with WooCommerce and the plugin active, against
 the library's `dev/mock-api.php` (its checkout next to this one), a stand-in
 for the Logillo API:

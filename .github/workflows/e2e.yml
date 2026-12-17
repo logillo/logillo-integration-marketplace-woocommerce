@@ -1,0 +1,62 @@
+# End-to-end tests: a fresh WordPress + WooCommerce shop with the plugin from
+# its zip, driven in a real browser against the library's stand-in API, at
+# the library version the plugin locks. See e2e/run.sh.
+name: End-to-end
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  e2e:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: HPOS, PHP 8.3
+            hpos: "yes"
+            wp_tag: php8.3-apache
+          - name: Posts store, PHP 7.4
+            hpos: "no"
+            wp_tag: php7.4-apache
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          tools: composer
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: e2e/package-lock.json
+      - name: The stand-in API at the locked library version
+        run: |
+          version=$(php -r '$l = json_decode(file_get_contents("plugin/composer.lock"), true); foreach ($l["packages"] as $p) { if ("logillo/marketplace-core" === $p["name"]) { echo $p["version"]; } }')
+          mkdir -p e2e/.mock
+          curl -fsSL "https://raw.githubusercontent.com/logillo/logillo-library-php-marketplace/${version}/dev/mock-api.php" -o e2e/.mock/mock-api.php
+      - name: The plugin zip
+        run: make zip
+      - name: Playwright
+        working-directory: e2e
+        run: npm ci && npx playwright install --with-deps chromium
+      - name: Tests
+        env:
+          E2E_HPOS: ${{ matrix.hpos }}
+          E2E_WP_TAG: ${{ matrix.wp_tag }}
+          MOCK: /nonexistent
+        run: e2e/run.sh
+      - name: What the browser saw
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-${{ matrix.hpos }}-${{ matrix.wp_tag }}
+          path: |
+            e2e/test-results/
+            e2e/playwright-report/
+          retention-days: 14

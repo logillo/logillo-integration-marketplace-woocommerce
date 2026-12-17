@@ -28,7 +28,7 @@ $shown_regions = Logillo\Shipping\Regions::options();
 // The plugin's addresses point at the mock, as a test site's wp-config.php does.
 define( 'LOGILLO_SHIPPING_API_BASE', $mock . '/api/v1' );
 define( 'LOGILLO_SHIPPING_LISTS_BASE', $mock . '/lists/v1/' );
-define( 'LOGILLO_SHIPPING_UPDATE_URL', $mock . '/update.json' );
+define( 'LOGILLO_SHIPPING_UPDATE_URL', $mock . '/update.json?offer=1' );
 wp_remote_request( $mock . '/__requests', array( 'method' => 'DELETE' ) );
 // The mock's terminal lists are cached under the mock's address, apart from
 // the site's own (the library's TerminalLists), and removed at the end.

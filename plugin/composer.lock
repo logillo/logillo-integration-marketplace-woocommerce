@@ -8,16 +8,16 @@
     "packages": [
         {
             "name": "logillo/marketplace-core",
-            "version": "v0.5.0",
+            "version": "v0.5.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/logillo/logillo-library-php-marketplace.git",
-                "reference": "480e853c563b749c850c58f71b6c8c9856eddbe9"
+                "reference": "e8f40a39fd034d026498386258819337499c9aa0"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/logillo/logillo-library-php-marketplace/zipball/480e853c563b749c850c58f71b6c8c9856eddbe9",
-                "reference": "480e853c563b749c850c58f71b6c8c9856eddbe9",
+                "url": "https://api.github.com/repos/logillo/logillo-library-php-marketplace/zipball/e8f40a39fd034d026498386258819337499c9aa0",
+                "reference": "e8f40a39fd034d026498386258819337499c9aa0",
                 "shasum": ""
             },
             "require": {
@@ -35,10 +35,10 @@
             "description": "The shared, platform-free core of Logillo's marketplace plugins: the Logillo API, parcels, pricing, parcel terminals, network sync and updates.",
             "homepage": "https://github.com/logillo/logillo-library-php-marketplace",
             "support": {
-                "source": "https://github.com/logillo/logillo-library-php-marketplace/tree/v0.5.0",
+                "source": "https://github.com/logillo/logillo-library-php-marketplace/tree/v0.5.1",
                 "issues": "https://github.com/logillo/logillo-library-php-marketplace/issues"
             },
-            "time": "2026-12-17T11:26:47+00:00"
+            "time": "2026-12-17T16:17:26+00:00"
         }
     ],
     "packages-dev": [],

@@ -1,0 +1,76 @@
+# The end-to-end test shop: a fresh WordPress + WooCommerce with the plugin
+# installed from its release zip, and the library's stand-in Logillo API.
+# Test values only, made for this shop. Started by `make e2e`.
+name: logillo-woo-e2e
+
+x-db: &db-env
+  WORDPRESS_DB_HOST: db
+  WORDPRESS_DB_USER: wordpress
+  WORDPRESS_DB_PASSWORD: e2e-db-password
+  WORDPRESS_DB_NAME: wordpress
+
+services:
+  db:
+    image: mariadb:11
+    environment:
+      MYSQL_ROOT_PASSWORD: e2e-root-password
+      MYSQL_DATABASE: wordpress
+      MYSQL_USER: wordpress
+      MYSQL_PASSWORD: e2e-db-password
+    tmpfs: /var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 3s
+      timeout: 5s
+      retries: 40
+
+  # The stand-in API; tests script its answers through /__script.
+  mock:
+    image: php:8.3-cli
+    command: php -S 0.0.0.0:9099 /mock/mock-api.php
+    volumes:
+      - ./.mock:/mock:ro
+    ports:
+      - "${E2E_MOCK_PORT:-9198}:9099"
+
+  wordpress:
+    image: wordpress:${E2E_WP_TAG:-php8.3-apache}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${E2E_PORT:-8091}:80"
+    environment:
+      <<: *db-env
+      # The plugin's test switches: the development region, and every
+      # Logillo address pointed at the stand-in.
+      WORDPRESS_CONFIG_EXTRA: |
+        define( 'LOGILLO_SHIPPING_DEV', true );
+        define( 'LOGILLO_SHIPPING_API_BASE', 'http://mock:9099/api/v1' );
+        define( 'LOGILLO_SHIPPING_LISTS_BASE', 'http://mock:9099/lists/v1/' );
+        define( 'LOGILLO_SHIPPING_UPDATE_URL', 'http://mock:9099/update.json' );
+        define( 'AUTOMATIC_UPDATER_DISABLED', true );
+    volumes:
+      - wp:/var/www/html
+
+  # One-shot: WP-CLI for setup and for tests' checks.
+  cli:
+    image: wordpress:cli-php8.3
+    user: "33:33"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      <<: *db-env
+      E2E_PORT: ${E2E_PORT:-8091}
+      E2E_HPOS: ${E2E_HPOS:-yes}
+      E2E_WC_VERSION: ${E2E_WC_VERSION:-latest}
+      E2E_ADMIN_PASSWORD: e2e-admin-password
+    volumes:
+      - wp:/var/www/html
+      - ./setup.sh:/setup.sh:ro
+      - ../dist:/dist:ro
+    profiles: ["tools"]
+
+volumes:
+  wp:
