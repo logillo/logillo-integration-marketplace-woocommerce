@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Logillo Shipping for WooCommerce 0.3.1\n"
 "Report-Msgid-Bugs-To: https://github.com/logillo/logillo-integration-"
 "marketplace-woocommerce/issues\n"
-"POT-Creation-Date: 2026-12-15T14:27:50+00:00\n"
+"POT-Creation-Date: 2026-12-17T11:45:45+00:00\n"
 "PO-Revision-Date: 2026-12-02 12:00+0200\n"
 "Last-Translator: Logillo\n"
 "Language-Team: Estonian\n"
@@ -46,46 +46,48 @@ msgid "https://logillo.com"
 msgstr "https://logillo.com"
 
 #. translators: %s: what is left to set up
-#: includes/Booking.php:77
+#: includes/Booking.php:84
 #, php-format
 msgid ""
 "Finish setting up Logillo first (WooCommerce → Settings → Shipping → "
 "Logillo): %s"
-msgstr "Lõpeta esmalt Logillo seadistamine (WooCommerce → Seaded → Tarne → Logillo): %s"
+msgstr ""
+"Lõpeta esmalt Logillo seadistamine (WooCommerce → Seaded → Tarne → Logillo): "
+"%s"
 
-#. translators: %s: what Logillo answered
-#: includes/Booking.php:87
-#, php-format
-msgid "Logillo booking failed: %s"
-msgstr "Logillo broneering ebaõnnestus: %s"
-
-#: includes/Booking.php:93
+#: includes/Booking.php:106
 msgid "Logillo answered without a booking."
 msgstr "Logillo vastas ilma broneeringuta."
 
 #. translators: 1: Logillo's booking number, 2: the collection date
-#: includes/Booking.php:113
+#: includes/Booking.php:126
 #, php-format
 msgid "Booked with Logillo: %1$s, collection on %2$s."
 msgstr "Broneeritud Logillos: %1$s, pealekorje %2$s."
 
 #. translators: %s: the carrier's own shipment number
-#: includes/Booking.php:119
+#: includes/Booking.php:132
 #, php-format
 msgid "Carrier number %s."
 msgstr "Vedaja number %s."
 
 #. translators: %s: why the courier pickup was not ordered
-#: includes/Booking.php:123
+#: includes/Booking.php:136
 #, php-format
 msgid "Courier pickup not ordered: %s"
 msgstr "Kullerit pealekorjeks ei tellitud: %s"
 
-#: includes/Booking.php:140
+#. translators: %s: what Logillo answered
+#: includes/Booking.php:150
+#, php-format
+msgid "Logillo booking failed: %s"
+msgstr "Logillo broneering ebaõnnestus: %s"
+
+#: includes/Booking.php:167
 msgid "The order names no parcel terminal."
 msgstr "Tellimusel pole pakiautomaati."
 
-#: includes/Booking.php:150
+#: includes/Booking.php:177
 msgid ""
 "The order has no shipping address with a country and postcode, or nothing in "
 "it ships."
@@ -93,7 +95,7 @@ msgstr ""
 "Tellimusel pole riigi ja postiindeksiga tarneaadressi või pole selles midagi "
 "saata."
 
-#: includes/Booking.php:164
+#: includes/Booking.php:191
 msgid ""
 "Logillo has no service delivering this order to its parcel terminal. Book it "
 "in the Logillo portal, or ask the customer for another terminal."
@@ -101,7 +103,7 @@ msgstr ""
 "Logillol pole teenust, mis toimetaks selle tellimuse valitud pakiautomaati. "
 "Broneeri see Logillo portaalis või palu kliendil valida teine pakiautomaat."
 
-#: includes/Booking.php:167
+#: includes/Booking.php:194
 msgid ""
 "No carrier priced this order's parcel. Check the products' weights and sizes "
 "and the shipping address."
@@ -110,10 +112,102 @@ msgstr ""
 "ja mõõte ning tarneaadressi."
 
 #. translators: 1: the collection date, 2: the price
-#: includes/Booking.php:172
+#: includes/Booking.php:199
 #, php-format
 msgid "Logillo priced the order again for collection on %1$s: %2$s."
 msgstr "Logillo hindas tellimuse uuesti pealekorjeks %1$s: %2$s."
+
+#: includes/ErrorText.php:27
+msgid ""
+"Logillo did not accept the API key. Check it in WooCommerce → Settings → "
+"Shipping → Logillo."
+msgstr ""
+"Logillo ei aktsepteerinud API-võtit. Kontrolli seda: WooCommerce → Seaded → "
+"Tarne → Logillo."
+
+#: includes/ErrorText.php:31
+msgid ""
+"The order has no phone number, and the parcel terminal sends its pickup code "
+"to it. Add the customer's phone to the order, then book again."
+msgstr ""
+"Tellimusel pole telefoninumbrit, aga pakiautomaat saadab sellele "
+"kättesaamiskoodi. Lisa kliendi telefon tellimusele ja broneeri uuesti."
+
+#: includes/ErrorText.php:33
+msgid ""
+"The order's phone number is not a valid number, and the parcel terminal "
+"sends its pickup code to it. Correct the customer's phone on the order, then "
+"book again."
+msgstr ""
+"Tellimuse telefoninumber pole kehtiv, aga pakiautomaat saadab sellele "
+"kättesaamiskoodi. Paranda kliendi telefon tellimusel ja broneeri uuesti."
+
+#: includes/ErrorText.php:35
+msgid ""
+"The customer's parcel terminal no longer operates. Book the order in the "
+"Logillo portal, or ask the customer for another terminal."
+msgstr ""
+"Kliendi pakiautomaat ei tööta enam. Broneeri tellimus Logillo portaalis või "
+"palu kliendil valida teine pakiautomaat."
+
+#: includes/ErrorText.php:37
+msgid ""
+"The parcel is over the limits of the customer's parcel terminal. Book the "
+"order in the Logillo portal, or ask the customer for another terminal."
+msgstr ""
+"Pakk ületab kliendi pakiautomaadi piiranguid. Broneeri tellimus Logillo "
+"portaalis või palu kliendil valida teine pakiautomaat."
+
+#: includes/ErrorText.php:39
+msgid ""
+"Booking this order would go over your Logillo credit limit. Contact Logillo."
+msgstr ""
+"Selle tellimuse broneering ületaks sinu Logillo krediidilimiidi. Võta "
+"ühendust Logilloga."
+
+#: includes/ErrorText.php:41
+msgid ""
+"Your Logillo account has no credit limit in this order's currency. Contact "
+"Logillo."
+msgstr ""
+"Sinu Logillo kontol pole selle tellimuse valuutas krediidilimiiti. Võta "
+"ühendust Logilloga."
+
+#: includes/ErrorText.php:43
+msgid ""
+"The carrier needs your own commercial or pro-forma invoice for the goods. "
+"Book the order in the Logillo portal and attach the invoice there."
+msgstr ""
+"Vedaja vajab kaupade kohta sinu enda müügi- või proformaarvet. Broneeri "
+"tellimus Logillo portaalis ja lisa arve seal."
+
+#: includes/ErrorText.php:46
+msgid "Logillo could not be reached. Try again in a moment."
+msgstr "Logilloga ei saanud ühendust. Proovi hetke pärast uuesti."
+
+#: includes/ErrorText.php:49
+msgid ""
+"Logillo did not answer in time, and the booking may have been made. Book "
+"again: the order gets that booking, never a second one."
+msgstr ""
+"Logillo ei vastanud õigel ajal ja broneering võib olla tehtud. Broneeri "
+"uuesti: tellimus saab selle broneeringu, mitte teist."
+
+#: includes/ErrorText.php:51
+msgid "Logillo did not answer in time. Try again in a moment."
+msgstr "Logillo ei vastanud õigel ajal. Proovi hetke pärast uuesti."
+
+#. translators: %s: the carrier's own reasons, as it gave them
+#: includes/ErrorText.php:57
+#, php-format
+msgid "The carrier says: %s"
+msgstr "Vedaja vastus: %s"
+
+#. translators: 1: what Logillo and the carrier said, 2: the error code and request id, for Logillo support
+#: includes/ErrorText.php:64
+#, php-format
+msgid "%1$s If this repeats, contact Logillo and quote: %2$s"
+msgstr "%1$s Kui see kordub, võta ühendust Logilloga ja too ära: %2$s"
 
 #. translators: %s: a parcel terminal network's name
 #: includes/NetworkSync.php:136 includes/NetworkSync.php:368
@@ -141,7 +235,7 @@ msgstr "Lisan kulleri tarneviisi tsooni %1$s — %2$d / %3$d…"
 msgid "Checking %1$s in %2$s for %3$s — %4$d of %5$d…"
 msgstr "Kontrollin võrku %1$s riigis %2$s tsooni %3$s jaoks — %4$d / %5$d…"
 
-#: includes/NetworkSync.php:233 includes/SettingsPage.php:422
+#: includes/NetworkSync.php:233 includes/SettingsPage.php:448
 msgid "You may not manage WooCommerce."
 msgstr "Sul pole õigust WooCommerce'i hallata."
 
@@ -292,7 +386,7 @@ msgstr ""
 "Selle tellimuse puhul ei valitud kassas Logillot. Broneerimine leiab hinna "
 "nüüd ja valib odavaima teenuse."
 
-#: includes/OrderAdmin.php:57 includes/OrderAdmin.php:160
+#: includes/OrderAdmin.php:57 includes/OrderAdmin.php:158
 msgid "Book with Logillo"
 msgstr "Broneeri Logillos"
 
@@ -337,7 +431,7 @@ msgid "Logillo did not book the order: %s"
 msgstr "Logillo ei broneerinud tellimust: %s"
 
 #. translators: %s: what Logillo answered
-#: includes/OrderAdmin.php:112 includes/OrderAdmin.php:125
+#: includes/OrderAdmin.php:112 includes/OrderAdmin.php:123
 #, php-format
 msgid "The label could not be fetched: %s"
 msgstr "Silti ei õnnestunud alla laadida: %s"
@@ -349,34 +443,34 @@ msgid "The carrier is still producing the label. Try again in %d seconds."
 msgstr "Vedaja koostab silti veel. Proovi uuesti %d sekundi pärast."
 
 #. translators: %s: the shipment's status
-#: includes/OrderAdmin.php:151
+#: includes/OrderAdmin.php:149
 #, php-format
 msgid "Logillo status: %s."
 msgstr "Logillo olek: %s."
 
 #. translators: %s: what Logillo answered
-#: includes/OrderAdmin.php:154
+#: includes/OrderAdmin.php:152
 #, php-format
 msgid "The status could not be read: %s"
 msgstr "Olekut ei õnnestunud lugeda: %s"
 
 #. translators: %d: number of orders
-#: includes/OrderAdmin.php:187
+#: includes/OrderAdmin.php:185
 #, php-format
 msgid "%d order booked with Logillo."
 msgid_plural "%d orders booked with Logillo."
 msgstr[0] "%d tellimus broneeriti Logillos."
 msgstr[1] "%d tellimust broneeriti Logillos."
 
-#: includes/OrderAdmin.php:190
+#: includes/OrderAdmin.php:188
 msgid "Not booked:"
 msgstr "Broneerimata:"
 
-#: includes/OrderAdmin.php:223
+#: includes/OrderAdmin.php:221
 msgid "You may not manage orders."
 msgstr "Sul pole õigust tellimusi hallata."
 
-#: includes/OrderAdmin.php:227
+#: includes/OrderAdmin.php:225
 msgid "No such order."
 msgstr "Sellist tellimust pole."
 
@@ -452,71 +546,77 @@ msgid "These were not saved; see the fields marked below:"
 msgstr "Neid ei salvestatud; vaata allpool märgitud välju:"
 
 #. translators: %s: the company the API key belongs to
-#: includes/SettingsPage.php:182
+#: includes/SettingsPage.php:180
 #, php-format
 msgid "Connected to %s."
 msgstr "Ühendatud: %s."
 
-#: includes/SettingsPage.php:183
+#: includes/SettingsPage.php:181
 msgid "Not connected yet: paste the key and save."
 msgstr "Pole veel ühendatud: kleebi võti ja salvesta."
 
-#: includes/SettingsPage.php:208 includes/SettingsPage.php:347
+#: includes/SettingsPage.php:206 includes/SettingsPage.php:345
 msgid "Setup"
 msgstr "Seadistamine"
 
-#: includes/SettingsPage.php:214
+#: includes/SettingsPage.php:212
 msgid "Connection"
 msgstr "Ühendus"
 
-#: includes/SettingsPage.php:216
+#: includes/SettingsPage.php:214
 msgid ""
 "Create an integration under My Company → Integrations in the Logillo portal, "
 "give it the role Logistician and an API key, and paste the key here."
-msgstr "Loo Logillo portaalis jaotises Minu ettevõte → Integratsioonid integratsioon, anna sellele roll Logistician ja API-võti ning kleebi võti siia."
+msgstr ""
+"Loo Logillo portaalis jaotises Minu ettevõte → Integratsioonid "
+"integratsioon, anna sellele roll Logistician ja API-võti ning kleebi võti "
+"siia."
 
-#: includes/SettingsPage.php:219
+#: includes/SettingsPage.php:217
 msgid "The Logillo region your company is in. Logillo tells you which."
 msgstr "Sinu ettevõtte Logillo piirkond. Logillo ütleb, milline."
 
-#: includes/SettingsPage.php:222
+#: includes/SettingsPage.php:220
 msgid "Check the key"
 msgstr "Võtme kontroll"
 
-#: includes/SettingsPage.php:236
+#: includes/SettingsPage.php:234
 msgid "Collection"
 msgstr "Pealekorje"
 
-#: includes/SettingsPage.php:238
+#: includes/SettingsPage.php:236
 msgid ""
 "Where and when carriers collect your parcels. Logillo needs every field "
 "marked * to price and book; the fields start from your store address "
 "(WooCommerce → Settings → General)."
-msgstr "Kus ja millal vedajad sinu pakid peale võtavad. Hinnastamiseks ja broneerimiseks vajab Logillo kõiki tärniga * märgitud välju; väljad on eeltäidetud sinu poe aadressiga (WooCommerce → Seaded → Üldine)."
+msgstr ""
+"Kus ja millal vedajad sinu pakid peale võtavad. Hinnastamiseks ja "
+"broneerimiseks vajab Logillo kõiki tärniga * märgitud välju; väljad on "
+"eeltäidetud sinu poe aadressiga (WooCommerce → Seaded → Üldine)."
 
-#: includes/SettingsPage.php:242
+#: includes/SettingsPage.php:240
 msgid "Carriers call this number on collection."
 msgstr "Vedajad helistavad pealekorjel sellele numbrile."
 
-#: includes/SettingsPage.php:249
+#: includes/SettingsPage.php:247
 msgid "Working days between the order and its collection."
 msgstr "Tööpäevi tellimuse ja selle pealekorje vahel."
 
-#: includes/SettingsPage.php:250
+#: includes/SettingsPage.php:248
 msgid "Orders after this time (HH:MM) are collected on the next working day."
 msgstr ""
 "Pärast seda kellaaega (HH:MM) tehtud tellimused võetakse peale järgmisel "
 "tööpäeval."
 
-#: includes/SettingsPage.php:251
+#: includes/SettingsPage.php:249
 msgid "Courier pickup"
 msgstr "Kulleri tellimine"
 
-#: includes/SettingsPage.php:251
+#: includes/SettingsPage.php:249
 msgid "Order the courier with the booking"
 msgstr "Telli kuller koos broneeringuga"
 
-#: includes/SettingsPage.php:251
+#: includes/SettingsPage.php:249
 msgid ""
 "For services the courier collects on request. Leave it off when you hand "
 "parcels in yourself or have a regular pickup."
@@ -524,39 +624,43 @@ msgstr ""
 "Teenustele, mille puhul kuller tuleb pakile järele tellimise peale. Jäta "
 "välja lülitatuks, kui viid pakid ise kohale või sul on püsiv pealekorje."
 
-#: includes/SettingsPage.php:252 includes/SettingsPage.php:253
+#: includes/SettingsPage.php:250 includes/SettingsPage.php:251
 msgid "HH:MM"
 msgstr "HH:MM"
 
 #. translators: 1: how many options, 2: a link to the shipping zones
 #. translators: 1: how many are on, 2: how many there are, 3: a link to the shipping zones
-#: includes/SettingsPage.php:258 includes/SettingsPage.php:326
-#: includes/SettingsPage.php:328 includes/SettingsPage.php:330
-#: includes/SettingsPage.php:333 includes/SettingsPage.php:336
+#: includes/SettingsPage.php:256 includes/SettingsPage.php:324
+#: includes/SettingsPage.php:326 includes/SettingsPage.php:328
+#: includes/SettingsPage.php:331 includes/SettingsPage.php:334
 msgid "Shipping options"
 msgstr "Tarneviisid"
 
-#: includes/SettingsPage.php:260
+#: includes/SettingsPage.php:258
 msgid ""
 "Your shipping zones offer Logillo as a \"Logillo courier\" option, at "
 "Logillo's live price, and a \"Logillo parcel terminal\" option per network, "
 "at a price you fix. Sync networks adds them for you, switched off, for you "
 "to review in the zones."
-msgstr "Sinu tarnetsoonid pakuvad Logillot tarneviisina „Logillo kuller” Logillo jooksva hinnaga ja iga võrgu kohta tarneviisina „Logillo pakiautomaat” sinu määratud hinnaga. „Sünkrooni võrgud” lisab need sinu eest, välja lülitatuna, et saaksid need tsoonides üle vaadata."
+msgstr ""
+"Sinu tarnetsoonid pakuvad Logillot tarneviisina „Logillo kuller” Logillo "
+"jooksva hinnaga ja iga võrgu kohta tarneviisina „Logillo pakiautomaat” sinu "
+"määratud hinnaga. „Sünkrooni võrgud” lisab need sinu eest, välja lülitatuna, "
+"et saaksid need tsoonides üle vaadata."
 
-#: includes/SettingsPage.php:262
+#: includes/SettingsPage.php:260
 msgid "The price of an option the sync adds, until you change it there."
 msgstr "Sünkroonimisel lisatud tarneviisi hind, kuni sa seda seal muudad."
 
-#: includes/SettingsPage.php:265
+#: includes/SettingsPage.php:263
 msgid "Sync with your contract"
 msgstr "Sünkroonimine lepinguga"
 
-#: includes/SettingsPage.php:273
+#: includes/SettingsPage.php:271
 msgid "Parcels"
 msgstr "Pakid"
 
-#: includes/SettingsPage.php:275
+#: includes/SettingsPage.php:273
 msgid ""
 "An order ships as one box, grown to fit its largest product, split into more "
 "boxes when it is heavier than the limit. Give your products weights and "
@@ -566,158 +670,158 @@ msgstr ""
 "jagatakse mitmeks kastiks, kui see on piirangust raskem. Parimate hindade "
 "saamiseks lisa toodetele kaal ja mõõdud."
 
-#: includes/SettingsPage.php:287
+#: includes/SettingsPage.php:285
 msgid "Behaviour"
 msgstr "Käitumine"
 
-#: includes/SettingsPage.php:290
+#: includes/SettingsPage.php:288
 msgid ""
 "How long checkout waits for the carriers. Most answer within 10 seconds."
 msgstr "Kui kaua kassa vedajaid ootab. Enamik vastab 10 sekundi jooksul."
 
-#: includes/SettingsPage.php:291
+#: includes/SettingsPage.php:289
 msgid "Delivered orders"
 msgstr "Kohale toimetatud tellimused"
 
-#: includes/SettingsPage.php:291
+#: includes/SettingsPage.php:289
 msgid "Mark the order completed when the carrier delivers it"
 msgstr "Märgi tellimus lõpetatuks, kui vedaja selle kohale toimetab"
 
-#: includes/SettingsPage.php:292
+#: includes/SettingsPage.php:290
 msgid "Debug log"
 msgstr "Silumislogi"
 
-#: includes/SettingsPage.php:292
+#: includes/SettingsPage.php:290
 msgid "Log price searches and bookings"
 msgstr "Logi hinnaotsingud ja broneeringud"
 
-#: includes/SettingsPage.php:292
+#: includes/SettingsPage.php:290
 msgid ""
 "In WooCommerce → Status → Logs, source \"logillo\". Errors are always logged."
 msgstr ""
 "Jaotises WooCommerce → Olek → Logid, allikas „logillo”. Vead logitakse alati."
 
-#: includes/SettingsPage.php:309
+#: includes/SettingsPage.php:307
 msgid "Shipping zones"
 msgstr "Tarnetsoonid"
 
 #. translators: 1: the company the key belongs to, 2: a Logillo region
-#: includes/SettingsPage.php:314
+#: includes/SettingsPage.php:312
 msgid "Connected to Logillo"
 msgstr "Logilloga ühendatud"
 
 #. translators: 1: the company the key belongs to, 2: a Logillo region
-#: includes/SettingsPage.php:314
+#: includes/SettingsPage.php:312
 #, php-format
 msgid "%1$s, %2$s."
 msgstr "%1$s, %2$s."
 
-#: includes/SettingsPage.php:315
+#: includes/SettingsPage.php:313
 msgid "Connect to Logillo"
 msgstr "Ühenda Logilloga"
 
-#: includes/SettingsPage.php:315
+#: includes/SettingsPage.php:313
 msgid ""
 "Paste the API key of your Logillo integration below and save. The other "
 "settings open once Logillo accepts it."
-msgstr "Kleebi allpool oma Logillo integratsiooni API-võti ja salvesta. Ülejäänud seaded avanevad, kui Logillo võtme vastu võtab."
+msgstr ""
+"Kleebi allpool oma Logillo integratsiooni API-võti ja salvesta. Ülejäänud "
+"seaded avanevad, kui Logillo võtme vastu võtab."
 
-#: includes/SettingsPage.php:318 includes/SettingsPage.php:320
-#: includes/SettingsPage.php:322
+#: includes/SettingsPage.php:316 includes/SettingsPage.php:318
+#: includes/SettingsPage.php:320
 msgid "Collection address"
 msgstr "Pealekorje aadress"
 
-#: includes/SettingsPage.php:318
+#: includes/SettingsPage.php:316
 msgid "Opens once connected."
 msgstr "Avaneb pärast ühendamist."
 
-#: includes/SettingsPage.php:320
+#: includes/SettingsPage.php:318
 msgid "Fill in:"
 msgstr "Täida:"
 
-#: includes/SettingsPage.php:326
+#: includes/SettingsPage.php:324
 msgid "Added by themselves once the two steps above are done."
 msgstr "Lisatakse ise, kui kaks ülemist sammu on tehtud."
 
-#: includes/SettingsPage.php:328
+#: includes/SettingsPage.php:326
 msgid "Adding your shipping options…"
 msgstr "Lisan sinu tarneviise…"
 
-#: includes/SettingsPage.php:330
+#: includes/SettingsPage.php:328
 msgid "Not added yet: press Sync networks under Shipping options."
 msgstr "Pole veel lisatud: vajuta jaotises Tarneviisid „Sünkrooni võrgud”."
 
-#: includes/SettingsPage.php:330
+#: includes/SettingsPage.php:328
 msgid "None added: see the results under Shipping options."
 msgstr "Ühtegi ei lisatud: vaata tulemusi jaotises Tarneviisid."
 
 #. translators: 1: how many options, 2: a link to the shipping zones
-#: includes/SettingsPage.php:333
+#: includes/SettingsPage.php:331
 #, php-format
 msgid ""
 "%1$d added, none switched on yet: set their prices and switch them on in "
 "%2$s."
-msgstr "%1$d lisatud, ühtegi pole veel sisse lülitatud: määra nende hinnad ja lülita need sisse jaotises %2$s."
+msgstr ""
+"%1$d lisatud, ühtegi pole veel sisse lülitatud: määra nende hinnad ja lülita "
+"need sisse jaotises %2$s."
 
 #. translators: 1: how many are on, 2: how many there are, 3: a link to the shipping zones
-#: includes/SettingsPage.php:336
+#: includes/SettingsPage.php:334
 #, php-format
 msgid "%1$d of %2$d switched on, in %3$s."
 msgstr "%1$d / %2$d sisse lülitatud, jaotises %3$s."
 
-#: includes/SettingsPage.php:357
+#: includes/SettingsPage.php:355
 msgid "Your checkout offers Logillo."
 msgstr "Sinu kassa pakub Logillot."
 
-#: includes/SettingsPage.php:394
+#: includes/SettingsPage.php:392
 msgid "Test connection"
 msgstr "Testi ühendust"
 
-#: includes/SettingsPage.php:399
+#: includes/SettingsPage.php:417
+msgid "Save the new key first: Sync networks uses the saved one."
+msgstr "Salvesta esmalt uus võti: „Sünkrooni võrgud“ kasutab salvestatud võtit."
+
+#: includes/SettingsPage.php:421
 msgid "Checking…"
 msgstr "Kontrollin…"
 
-#: includes/SettingsPage.php:408
+#: includes/SettingsPage.php:430
+msgid "Press Save to connect the shop with it."
+msgstr "Vajuta „Salvesta muudatused“, et pood sellega ühendada."
+
+#: includes/SettingsPage.php:434
 msgid "The check could not run."
 msgstr "Kontrolli ei õnnestunud käivitada."
 
-#: includes/SettingsPage.php:427
+#: includes/SettingsPage.php:453
 msgid "Paste the API key first."
 msgstr "Kleebi esmalt API-võti."
 
-#: includes/SettingsPage.php:433 includes/SettingsPage.php:458
+#: includes/SettingsPage.php:459 includes/SettingsPage.php:483
 msgid "The key belongs to no company in Logillo."
 msgstr "See võti ei kuulu Logillos ühelegi ettevõttele."
 
 #. translators: 1: the company the key belongs to, 2: a Logillo region
-#: includes/SettingsPage.php:437
+#: includes/SettingsPage.php:463
 #, php-format
 msgid "Connected to %1$s in %2$s."
 msgstr "Ühendatud: %1$s, piirkond %2$s."
 
 #. translators: %s: a Logillo region
-#: includes/SettingsPage.php:441
+#: includes/SettingsPage.php:467
 #, php-format
 msgid "This key isn't accepted in %s. Check the region and the key."
 msgstr "Piirkond %s seda võtit ei aktsepteeri. Kontrolli piirkonda ja võtit."
 
-#. translators: %s: what Logillo answered
-#: includes/SettingsPage.php:444
-#, php-format
-msgid "Logillo could not be reached: %s"
-msgstr "Logilloga ei saanud ühendust: %s"
-
 #. translators: %s: the company the API key belongs to
-#: includes/SettingsPage.php:464
+#: includes/SettingsPage.php:489
 #, php-format
 msgid "Connected to Logillo as %s."
 msgstr "Ühendatud Logilloga kui %s."
-
-#. translators: %s: what Logillo answered
-#: includes/SettingsPage.php:471
-#, php-format
-msgid "Logillo did not accept the key: %s"
-msgstr "Logillo ei aktsepteerinud võtit: %s"
 
 #: includes/Setup.php:55
 msgid "Connect your Logillo API key."
@@ -1181,6 +1285,14 @@ msgstr "vedaja jälgimisleht"
 #: logillo-shipping.php:57
 msgid "Logillo Shipping needs WooCommerce to be installed and active."
 msgstr "Logillo Shipping vajab paigaldatud ja aktiivset WooCommerce'i."
+
+#, php-format
+#~ msgid "Logillo could not be reached: %s"
+#~ msgstr "Logilloga ei saanud ühendust: %s"
+
+#, php-format
+#~ msgid "Logillo did not accept the key: %s"
+#~ msgstr "Logillo ei aktsepteerinud võtit: %s"
 
 #~ msgid "Connect Logillo first: WooCommerce → Settings → Shipping → Logillo."
 #~ msgstr "Ühenda esmalt Logillo: WooCommerce → Seaded → Tarne → Logillo."

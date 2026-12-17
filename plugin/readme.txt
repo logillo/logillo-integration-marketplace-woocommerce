@@ -4,7 +4,7 @@ Tags: shipping, shipping rates, labels, tracking, courier
 Requires at least: 6.2
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 0.5.1
+Stable tag: 0.5.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -49,6 +49,13 @@ A quote holds for 24 hours and for the collection date it was given. When it no 
 WordPress shows "Update available" on the Plugins screen when Logillo releases a new version; update from there, or turn on auto-updates for the plugin.
 
 == Changelog ==
+
+= 0.5.2 =
+* A refused booking says what to do in plain words — add the customer's phone to the order, choose another terminal, contact Logillo — and gives the carrier's own reason; any other refusal ends with the code and request id to quote to Logillo. The same words show for a label, a status and the API key on the settings page.
+* An order whose price Logillo no longer takes (the service switched off, the offer replaced or run out) is priced again and booked at once, instead of failing until the price ran out.
+* A booking that got no answer in time says it may have been made: booking again gives the order that booking, never a second one.
+* After changing region, the store reads only the new region's parcel terminals and prices.
+* The settings page says to save a new key after testing it, and Sync networks waits for the save.
 
 = 0.5.1 =
 * A search for a town lists that town's parcel terminals first, before terminals on a street named after it elsewhere.

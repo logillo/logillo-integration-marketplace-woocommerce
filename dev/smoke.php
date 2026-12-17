@@ -30,9 +30,10 @@ define( 'LOGILLO_SHIPPING_API_BASE', $mock . '/api/v1' );
 define( 'LOGILLO_SHIPPING_LISTS_BASE', $mock . '/lists/v1/' );
 define( 'LOGILLO_SHIPPING_UPDATE_URL', $mock . '/update.json' );
 wp_remote_request( $mock . '/__requests', array( 'method' => 'DELETE' ) );
-// The site's own terminal lists, put back at the end.
-$kept_index = get_option( Logillo\Shipping\Terminals::INDEX_KEPT, false );
-delete_transient( Logillo\Shipping\Terminals::INDEX_CACHE );
+// The mock's terminal lists are cached under the mock's address, apart from
+// the site's own (the library's TerminalLists), and removed at the end.
+$mock_lists = rtrim( $mock . '/lists/v1/', '/' ) . '/';
+$mock_scope = '_' . substr( md5( $mock_lists ), 0, 12 );
 
 $previous = get_option( Settings::OPTION, false );
 update_option(
@@ -494,13 +495,9 @@ if ( false === $previous ) {
 } else {
 	update_option( Settings::OPTION, $previous );
 }
-// The mock's terminal lists go; the site reads its own again.
-delete_transient( Logillo\Shipping\Terminals::INDEX_CACHE );
-delete_transient( Logillo\Shipping\Terminals::LIST_CACHE . md5( 'EE/example-lockers-0123456789ab.json' ) );
-delete_transient( Logillo\Shipping\Terminals::LIST_CACHE . md5( 'EE/unserved-lockers-0123456789ab.json' ) );
-if ( false === $kept_index ) {
-	delete_option( Logillo\Shipping\Terminals::INDEX_KEPT );
-} else {
-	update_option( Logillo\Shipping\Terminals::INDEX_KEPT, $kept_index, false );
-}
+// The mock's terminal lists go.
+delete_transient( Logillo\Marketplace\TerminalLists::INDEX_CACHE . $mock_scope );
+delete_option( Logillo\Marketplace\TerminalLists::INDEX_KEPT . $mock_scope );
+delete_transient( Logillo\Marketplace\TerminalLists::LIST_CACHE . md5( $mock_lists . 'EE/example-lockers-0123456789ab.json' ) );
+delete_transient( Logillo\Marketplace\TerminalLists::LIST_CACHE . md5( $mock_lists . 'EE/unserved-lockers-0123456789ab.json' ) );
 WP_CLI::log( $failures ? "{$failures} failed" : 'all passed' );

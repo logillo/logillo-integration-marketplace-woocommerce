@@ -62,6 +62,13 @@ final class Booking {
 	}
 
 	/**
+	 * Logillo's refusals of the price booked rather than of the order: the
+	 * service was switched off, or the carrier replaced, refused or let run
+	 * out the offer. Another price for the order can be booked.
+	 */
+	const PRICE_REFUSED = array( 'SERVICE_NOT_ACTIVE', 'QUOTE_SUPERSEDED', 'QUOTE_REFUSED', 'QUOTE_EXPIRED' );
+
+	/**
 	 * Books the order. Booking twice returns the first booking.
 	 *
 	 * @throws ApiError|\RuntimeException When the order cannot be booked.
@@ -78,15 +85,21 @@ final class Booking {
 		}
 
 		$quote = self::quote_to_book( $order, $settings );
-		$body  = self::request( $order, $quote, $settings );
-		Plugin::log( sprintf( 'Booking order %s on quote %s.', $order->get_order_number(), $quote['id'] ) );
 		try {
-			$outcome = Plugin::api()->book( $body );
+			$outcome = self::send( $order, $quote, $settings );
 		} catch ( ApiError $e ) {
-			/* translators: %s: what Logillo answered */
-			$order->add_order_note( sprintf( __( 'Logillo booking failed: %s', 'logillo-shipping' ), $e->describe() ) );
-			Plugin::log( sprintf( 'Booking order %s failed: %s', $order->get_order_number(), $e->describe() ), 'error' );
-			throw $e;
+			if ( ! in_array( $e->error_code, self::PRICE_REFUSED, true ) ) {
+				self::failed( $order, $e );
+			}
+			// Logillo refused the price itself: the order is priced again and
+			// booked once more.
+			Plugin::log( sprintf( 'Booking order %s: %s; pricing it again.', $order->get_order_number(), $e->describe() ) );
+			$quote = self::quote_to_book( $order, $settings, true );
+			try {
+				$outcome = self::send( $order, $quote, $settings );
+			} catch ( ApiError $again ) {
+				self::failed( $order, $again );
+			}
 		}
 		$booked = BookingRequest::outcome( $outcome );
 		if ( ! $booked ) {
@@ -126,21 +139,35 @@ final class Booking {
 		return $outcome['success'];
 	}
 
+	private static function send( \WC_Order $order, array $quote, array $settings ) {
+		Plugin::log( sprintf( 'Booking order %s on quote %s.', $order->get_order_number(), $quote['id'] ) );
+		return Plugin::api()->book( self::request( $order, $quote, $settings ) );
+	}
+
+	/** Notes and logs a refused booking, and throws it on. */
+	private static function failed( \WC_Order $order, ApiError $e ) {
+		/* translators: %s: what Logillo answered */
+		$order->add_order_note( sprintf( __( 'Logillo booking failed: %s', 'logillo-shipping' ), ErrorText::of( $e, true ) ) );
+		Plugin::log( sprintf( 'Booking order %s failed: %s', $order->get_order_number(), $e->describe() ), 'error' );
+		throw $e;
+	}
+
 	/**
 	 * The checkout quote while it holds, its collection date is still to come
 	 * and no other order booked it; otherwise the order priced again for the
 	 * next collection date. A quote is booked once, and two carts alike share
 	 * one price search, so two orders can carry the same quote. An order to a
 	 * parcel terminal is priced to that terminal and books a quote for it.
+	 * $again prices the order again whatever its checkout quote.
 	 */
-	private static function quote_to_book( \WC_Order $order, array $settings ) {
+	private static function quote_to_book( \WC_Order $order, array $settings, $again = false ) {
 		$chosen   = self::chosen_quote( $order );
 		$earliest = Quoter::collection_date( $settings )->format( 'Y-m-d' );
 		if ( $chosen && $chosen['terminal'] && ( '' === $chosen['pointId'] || '' === $chosen['placeId'] ) ) {
 			throw new \RuntimeException( __( 'The order names no parcel terminal.', 'logillo-shipping' ) );
 		}
 		$kept = $chosen ? array( 'quote_id' => $chosen['id'], 'pickup_date' => $chosen['pickupDate'], 'valid_until' => $chosen['validUntil'] ) : null;
-		if ( $kept && Quote::still_bookable( $kept, $earliest, time() ) && ! self::booked_by_another_order( $chosen['id'], $order ) ) {
+		if ( ! $again && $kept && Quote::still_bookable( $kept, $earliest, time() ) && ! self::booked_by_another_order( $chosen['id'], $order ) ) {
 			return $chosen;
 		}
 

@@ -4,20 +4,20 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "1b7a18ceb88d446a04e4dc023bb927d5",
+    "content-hash": "65bbc5483f1e015df2b1d756306c96e6",
     "packages": [
         {
             "name": "logillo/marketplace-core",
-            "version": "v0.3.0",
+            "version": "v0.5.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/logillo/logillo-library-php-marketplace.git",
-                "reference": "0af89b94203c62f8d431f4ef4511ffdef46f0b59"
+                "reference": "480e853c563b749c850c58f71b6c8c9856eddbe9"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/logillo/logillo-library-php-marketplace/zipball/0af89b94203c62f8d431f4ef4511ffdef46f0b59",
-                "reference": "0af89b94203c62f8d431f4ef4511ffdef46f0b59",
+                "url": "https://api.github.com/repos/logillo/logillo-library-php-marketplace/zipball/480e853c563b749c850c58f71b6c8c9856eddbe9",
+                "reference": "480e853c563b749c850c58f71b6c8c9856eddbe9",
                 "shasum": ""
             },
             "require": {
@@ -35,10 +35,10 @@
             "description": "The shared, platform-free core of Logillo's marketplace plugins: the Logillo API, parcels, pricing, parcel terminals, network sync and updates.",
             "homepage": "https://github.com/logillo/logillo-library-php-marketplace",
             "support": {
-                "source": "https://github.com/logillo/logillo-library-php-marketplace/tree/v0.3.0",
+                "source": "https://github.com/logillo/logillo-library-php-marketplace/tree/v0.5.0",
                 "issues": "https://github.com/logillo/logillo-library-php-marketplace/issues"
             },
-            "time": "2026-12-15T14:35:33+00:00"
+            "time": "2026-12-17T11:26:47+00:00"
         }
     ],
     "packages-dev": [],

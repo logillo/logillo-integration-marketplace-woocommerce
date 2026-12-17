@@ -10,10 +10,6 @@ defined( 'ABSPATH' ) || exit;
  * TerminalLists), kept in transients and the last index in an option.
  */
 final class Terminals {
-	const INDEX_CACHE = TerminalLists::INDEX_CACHE;
-	const INDEX_KEPT  = TerminalLists::INDEX_KEPT;
-	const LIST_CACHE  = TerminalLists::LIST_CACHE;
-
 	/** @var TerminalLists|null */
 	private static $lists;
 	/** @var string */

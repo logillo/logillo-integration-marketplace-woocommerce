@@ -158,8 +158,6 @@ final class SettingsPage {
 		}
 		$after = Settings::get();
 		if ( $before['api_key'] !== $after['api_key'] || $before['region'] !== $after['region'] || ! Setup::connected( $before ) ) {
-			delete_transient( Terminals::INDEX_CACHE );
-			delete_option( Terminals::INDEX_KEPT );
 			self::connect();
 			$after = Settings::get();
 		}
@@ -395,15 +393,43 @@ final class SettingsPage {
 				<span id="logillo-test-result" style="margin-left:8px"></span>
 				<script>
 				( function ( $ ) {
+					// A key or region typed in is not the shop's until saved: the
+					// test says so, and Sync networks, which uses the saved key,
+					// waits for the save.
+					var $key = $( document.getElementById( <?php echo wp_json_encode( self::field( 'api_key' ) ); ?> ) );
+					var $region = $( document.getElementById( <?php echo wp_json_encode( self::field( 'region' ) ); ?> ) );
+					var savedKey = $key.val(), savedRegion = $region.val();
+					var unsaved = function () {
+						return $key.val() !== savedKey || $region.val() !== savedRegion;
+					};
+					$( function () {
+						var $sync = $( '#logillo-sync' ), held = false;
+						var $hint = $( '<span id="logillo-sync-unsaved" style="margin-left:8px;color:#b32d2e"></span>' ).insertAfter( $sync );
+						$key.add( $region ).on( 'input change', function () {
+							// Only a button held here is let go here.
+							if ( unsaved() && ! $sync.prop( 'disabled' ) ) {
+								$sync.prop( 'disabled', true );
+								held = true;
+							} else if ( ! unsaved() && held ) {
+								$sync.prop( 'disabled', false );
+								held = false;
+							}
+							$hint.text( unsaved() ? <?php echo wp_json_encode( __( 'Save the new key first: Sync networks uses the saved one.', 'logillo-shipping' ) ); ?> : '' );
+						} );
+					} );
 					$( '#logillo-test-connection' ).on( 'click', function () {
 						var $result = $( '#logillo-test-result' ).text( <?php echo wp_json_encode( __( 'Checking…', 'logillo-shipping' ) ); ?> ).css( 'color', '' );
 						$.post( ajaxurl, {
 							action: 'logillo_test_connection',
 							_wpnonce: <?php echo wp_json_encode( wp_create_nonce( 'logillo_test_connection' ) ); ?>,
-							api_key: $( document.getElementById( <?php echo wp_json_encode( self::field( 'api_key' ) ); ?> ) ).val(),
-							region: $( document.getElementById( <?php echo wp_json_encode( self::field( 'region' ) ); ?> ) ).val()
+							api_key: $key.val(),
+							region: $region.val()
 						} ).done( function ( response ) {
-							$result.text( response && response.data ? response.data : '' ).css( 'color', response && response.success ? '#007017' : '#b32d2e' );
+							var text = response && response.data ? response.data : '';
+							if ( response && response.success && unsaved() ) {
+								text += ' ' + <?php echo wp_json_encode( __( 'Press Save to connect the shop with it.', 'logillo-shipping' ) ); ?>;
+							}
+							$result.text( text ).css( 'color', response && response.success ? '#007017' : '#b32d2e' );
 						} ).fail( function () {
 							$result.text( <?php echo wp_json_encode( __( 'The check could not run.', 'logillo-shipping' ) ); ?> ).css( 'color', '#b32d2e' );
 						} );
@@ -440,8 +466,7 @@ final class SettingsPage {
 				/* translators: %s: a Logillo region */
 				wp_send_json_error( sprintf( __( "This key isn't accepted in %s. Check the region and the key.", 'logillo-shipping' ), $name ) );
 			}
-			/* translators: %s: what Logillo answered */
-			wp_send_json_error( sprintf( __( 'Logillo could not be reached: %s', 'logillo-shipping' ), $e->describe() ) );
+			wp_send_json_error( ErrorText::of( $e ) );
 		}
 	}
 
@@ -467,8 +492,7 @@ final class SettingsPage {
 			Settings::update( array( 'party_id' => '', 'party_name' => '' ) );
 			Plugin::log( 'Connecting the key failed: ' . $e->describe(), 'error' );
 			if ( class_exists( 'WC_Admin_Settings' ) ) {
-				/* translators: %s: what Logillo answered */
-				\WC_Admin_Settings::add_error( sprintf( __( 'Logillo did not accept the key: %s', 'logillo-shipping' ), $e->describe() ) );
+				\WC_Admin_Settings::add_error( ErrorText::of( $e ) );
 			}
 		}
 	}

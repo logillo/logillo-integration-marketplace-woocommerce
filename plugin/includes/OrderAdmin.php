@@ -95,7 +95,7 @@ final class OrderAdmin {
 			self::notice( 'success', sprintf( __( 'Order %1$s booked with Logillo: %2$s.', 'logillo-shipping' ), $order->get_order_number(), isset( $booked['bookingNumber'] ) ? $booked['bookingNumber'] : '' ) );
 		} catch ( ApiError $e ) {
 			/* translators: %s: what Logillo answered */
-			self::notice( 'error', sprintf( __( 'Logillo did not book the order: %s', 'logillo-shipping' ), $e->describe() ) );
+			self::notice( 'error', sprintf( __( 'Logillo did not book the order: %s', 'logillo-shipping' ), ErrorText::of( $e, true ) ) );
 		} catch ( \RuntimeException $e ) {
 			self::notice( 'error', $e->getMessage() );
 		}
@@ -109,7 +109,7 @@ final class OrderAdmin {
 			$response = Plugin::api()->label( $booking_id );
 		} catch ( ApiError $e ) {
 			/* translators: %s: what Logillo answered */
-			self::notice( 'error', sprintf( __( 'The label could not be fetched: %s', 'logillo-shipping' ), $e->describe() ) );
+			self::notice( 'error', sprintf( __( 'The label could not be fetched: %s', 'logillo-shipping' ), ErrorText::of( $e ) ) );
 			self::back( $order );
 		}
 		if ( 202 === $response['status'] ) {
@@ -119,10 +119,8 @@ final class OrderAdmin {
 			self::back( $order );
 		}
 		if ( 200 !== $response['status'] ) {
-			$error = json_decode( $response['body'], true );
-			$text  = isset( $error['error']['message'] ) ? $error['error']['message'] : sprintf( 'HTTP %d', $response['status'] );
 			/* translators: %s: what Logillo answered */
-			self::notice( 'error', sprintf( __( 'The label could not be fetched: %s', 'logillo-shipping' ), $text ) );
+			self::notice( 'error', sprintf( __( 'The label could not be fetched: %s', 'logillo-shipping' ), ErrorText::of( ApiError::from_response( $response ) ) ) );
 			self::back( $order );
 		}
 		$type       = isset( $response['headers']['content-type'] ) ? (string) $response['headers']['content-type'] : 'application/pdf';
@@ -151,7 +149,7 @@ final class OrderAdmin {
 			self::notice( 'success', sprintf( __( 'Logillo status: %s.', 'logillo-shipping' ), Tracking::label( $status ) ) );
 		} catch ( ApiError $e ) {
 			/* translators: %s: what Logillo answered */
-			self::notice( 'error', sprintf( __( 'The status could not be read: %s', 'logillo-shipping' ), $e->describe() ) );
+			self::notice( 'error', sprintf( __( 'The status could not be read: %s', 'logillo-shipping' ), ErrorText::of( $e ) ) );
 		}
 		self::back( $order );
 	}
@@ -179,7 +177,7 @@ final class OrderAdmin {
 				Booking::book( $order );
 				$booked++;
 			} catch ( \Exception $e ) {
-				$failed[] = $order->get_order_number() . ': ' . ( $e instanceof ApiError ? $e->describe() : $e->getMessage() );
+				$failed[] = $order->get_order_number() . ': ' . ErrorText::of( $e, true );
 			}
 		}
 		if ( $booked ) {

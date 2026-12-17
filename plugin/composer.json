@@ -5,7 +5,7 @@
     "license": "GPL-2.0-or-later",
     "require": {
         "php": ">=7.4",
-        "logillo/marketplace-core": "^0.3"
+        "logillo/marketplace-core": "^0.5"
     },
     "repositories": [
         { "type": "vcs", "url": "https://github.com/logillo/logillo-library-php-marketplace" }
