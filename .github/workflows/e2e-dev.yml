@@ -65,7 +65,7 @@ jobs:
         working-directory: e2e
         run: |
           docker compose logs wordpress 2>&1 | grep -i -E "php (fatal|warning|notice)|error" | tail -40 || true
-          docker compose run --rm -T cli sh -c 'cat wp-content/uploads/wc-logs/logillo*.log 2>/dev/null | tail -60' || true
+          docker compose run --rm -T -v "$PWD/diagnose.php:/diagnose.php:ro" cli wp eval-file /diagnose.php 2>&1 | grep -v -i deprecat || true
       - name: What the browser saw
         if: failure()
         uses: actions/upload-artifact@v4
