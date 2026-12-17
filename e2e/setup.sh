@@ -44,5 +44,8 @@ wp wc shipping_zone_location update "${ZONE}" --user=admin --body='[{"code":"EE"
 	wp eval "\$z = new WC_Shipping_Zone( ${ZONE} ); \$z->add_location( 'EE', 'country' ); \$z->save();"
 
 PLUGIN=$(ls -t /dist/logillo-shipping-*.zip | head -1)
+ls -l "${PLUGIN}"
 wp plugin install "${PLUGIN}" --activate
+wp plugin list --fields=name,status,version
+wp plugin is-active logillo-shipping || { echo "e2e: the plugin is not active" >&2; exit 1; }
 echo "e2e shop ready: http://localhost:${E2E_PORT} with $(basename "${PLUGIN}")"
