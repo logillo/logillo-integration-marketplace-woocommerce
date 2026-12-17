@@ -63,6 +63,9 @@ jobs:
       - name: What the shop logged
         if: failure()
         working-directory: e2e
+        env:
+          E2E_API_BASE: ""
+          E2E_LISTS_BASE: ""
         run: |
           docker compose logs wordpress 2>&1 | grep -i -E "php (fatal|warning|notice)|error" | tail -40 || true
           docker compose run --rm -T -v "$PWD/diagnose.php:/diagnose.php:ro" cli wp eval-file /diagnose.php 2>&1 | grep -v -i deprecat || true
