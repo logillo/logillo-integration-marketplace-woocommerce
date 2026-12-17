@@ -71,7 +71,8 @@ test('checkout shows dev\'s live courier prices, and a terminal order is placed'
   await settled(page);
   const picker = page.getByRole('combobox', { name: 'Choose a parcel terminal' });
   await picker.click();
-  await page.getByRole('option').first().click();
+  // The terminal list's own options: the country dropdown has options too.
+  await page.getByRole('listbox', { name: 'Choose a parcel terminal' }).getByRole('option').first().click();
   await settled(page);
   const phone = page.getByLabel('Phone (optional)');
   await phone.fill('+372 5555 5556');
