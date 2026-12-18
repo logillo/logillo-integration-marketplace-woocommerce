@@ -9,6 +9,10 @@ test('the merchant switches the options on in the zone and prices the terminal',
     await row(title).locator('.woocommerce-input-toggle').click();
     await expect(row(title).locator('.woocommerce-input-toggle--enabled')).toBeVisible();
   }
+  // The switches are the zone's until saved, as for the merchant.
+  await page.getByRole('button', { name: 'Save changes' }).click();
+  await page.waitForLoadState('networkidle');
+  await page.reload();
   await row('Example Lockers parcel terminal').getByRole('link', { name: 'Edit' }).click();
   const modal = page.locator('.wc-backbone-modal');
   await modal.getByLabel('Price').fill('2.99');
