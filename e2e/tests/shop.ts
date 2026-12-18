@@ -34,6 +34,9 @@ export function wp(...args: string[]): string {
 /** Logs in as the shop's administrator. */
 export async function login(page: Page) {
   await page.goto('/wp-login.php');
+  // WordPress focuses and selects the username 200 ms after load; typing
+  // before then can land the password in the username.
+  await expect(page.getByLabel('Username or Email Address')).toBeFocused();
   await page.getByLabel('Username or Email Address').fill('admin');
   await page.getByLabel('Password', { exact: true }).fill('e2e-admin-password');
   await page.getByRole('button', { name: 'Log In' }).click();
